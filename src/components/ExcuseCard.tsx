@@ -1,0 +1,62 @@
+'use client';
+
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import { Copy, Share2, Star } from 'lucide-react';
+import type { Excuse } from '@/lib/types';
+
+interface ExcuseCardProps {
+  excuseData: Excuse;
+  onToggleFavorite: (id: string) => void;
+}
+
+export function ExcuseCard({ excuseData, onToggleFavorite }: ExcuseCardProps) {
+  const { toast } = useToast();
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(excuseData.excuse);
+    toast({
+      title: 'Copied to clipboard!',
+      description: 'The excuse is now ready to be pasted.',
+    });
+  };
+
+  const handleShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'An excuse from ExcuseGenius',
+          text: excuseData.excuse,
+        });
+      } catch (error) {
+        console.error('Error sharing:', error);
+      }
+    } else {
+       handleCopy();
+       toast({
+        title: 'Share not supported',
+        description: "Your browser doesn't support the Web Share API. The excuse has been copied to your clipboard instead.",
+      });
+    }
+  };
+
+  return (
+    <Card className="w-full animate-fade-in-up">
+      <CardContent className="p-6">
+        <blockquote className="text-lg font-medium">“{excuseData.excuse}”</blockquote>
+      </CardContent>
+      <CardFooter className="flex justify-end space-x-1 bg-muted/50 p-2 rounded-b-lg">
+        <Button variant="ghost" size="icon" onClick={handleCopy} aria-label="Copy excuse">
+          <Copy className="h-4 w-4" />
+        </Button>
+        <Button variant="ghost" size="icon" onClick={() => onToggleFavorite(excuseData.id)} aria-label="Toggle favorite">
+          <Star className={`h-4 w-4 transition-colors ${excuseData.isFavorite ? 'text-yellow-400 fill-yellow-400' : 'text-muted-foreground'}`} />
+        </Button>
+        <Button variant="ghost" size="icon" onClick={handleShare} aria-label="Share excuse">
+          <Share2 className="h-4 w-4" />
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}
