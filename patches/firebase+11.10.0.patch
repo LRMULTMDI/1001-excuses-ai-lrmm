@@ -1,0 +1,11 @@
+diff --git a/node_modules/firebase/auth/dist/esm/index.esm.js b/node_modules/firebase/auth/dist/esm/index.esm.js
+index 478f6b5..548c582 100644
+--- a/node_modules/firebase/auth/dist/esm/index.esm.js
++++ b/node_modules/firebase/auth/dist/esm/index.esm.js
+@@ -1,5 +1,5 @@
+-export * from '@firebase/auth';
++export * from '@firebase/auth/dist/esm/index.js';
+ 
+-//# sourceMappingURL=index.esm.js.map
++//# sourceMappingURL=index.esm.js.map
+\ No newline at end of file
