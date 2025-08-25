@@ -11,6 +11,7 @@ import { Skeleton } from './ui/skeleton';
 import { useState } from 'react';
 import { generateAudio } from '@/ai/flows/generate-audio';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { generateExcuse } from '@/ai/flows/generate-excuse';
 
 
 interface ExcuseCardProps {
@@ -79,27 +80,47 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
   }
   
   const handleGenerateImage = async () => {
-    // This is now handled by the main generation flow, but we can keep it for future use.
-    if (imageUrl) return;
     setIsGeneratingImage(true);
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    // In a real scenario, you could have a flow to regenerate just the image
-    setImageUrl('https://placehold.co/600x400.png');
-    toast({
-        title: 'Image regenerated!',
-        description: 'A new visual masterpiece has been crafted.',
-    });
-    setIsGeneratingImage(false);
+    setImageUrl(undefined); // Clear current image to show skeleton
+    try {
+      // We can reuse the generateExcuse flow to regenerate an image.
+      const result = await generateExcuse({
+        situation: excuseData.situation,
+        tone: excuseData.tone,
+        category: excuseData.category,
+        length: excuseData.length,
+      });
+      if (result.imageUrl) {
+        setImageUrl(result.imageUrl);
+        toast({
+          title: 'Image regenerated!',
+          description: 'A new visual masterpiece has been crafted.',
+        });
+      } else {
+        throw new Error('Image generation failed to return a URL.');
+      }
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: 'destructive',
+        title: 'Image generation failed',
+        description: 'There was a problem creating a new image. Please try again.',
+      });
+      // Restore original image if it existed
+      setImageUrl(excuseData.imageUrl);
+    } finally {
+      setIsGeneratingImage(false);
+    }
   }
 
   return (
     <Card className="w-full animate-fade-in-up bg-card border-border overflow-hidden flex flex-col">
-      {(isGeneratingImage && !imageUrl) && (
+      {(isGeneratingImage || !imageUrl) && (
          <div className="aspect-video relative">
             <Skeleton className="h-full w-full" />
          </div>
       )}
-      {imageUrl && (
+      {imageUrl && !isGeneratingImage && (
         <div className="aspect-video relative">
             <Image 
                 src={imageUrl} 
@@ -143,8 +164,8 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
             <TooltipContent><p>Generate Audio</p></TooltipContent>
           </Tooltip>
            <Tooltip>
-            <TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={handleGenerateImage} disabled={!excuseData.userId || isGeneratingImage || !!imageUrl}><ImageIcon className="h-4 w-4" /></Button></TooltipTrigger>
-            <TooltipContent><p>Generate Image</p></TooltipContent>
+            <TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={handleGenerateImage} disabled={isGeneratingImage}><ImageIcon className="h-4 w-4" /></Button></TooltipTrigger>
+            <TooltipContent><p>Regenerate Image</p></TooltipContent>
           </Tooltip>
         </TooltipProvider>
       </CardFooter>
