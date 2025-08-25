@@ -5,6 +5,7 @@ import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { generateExcuse } from '@/ai/flows/generate-excuse';
 import { generateSurpriseExcuse } from '@/ai/flows/surprise-me-excuse';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
@@ -29,11 +30,13 @@ const formSchema = z.object({
   length: z.string(),
 });
 
-export default function Home() {
+function HomePageContent() {
   const [isLoading, setIsLoading] = React.useState(false);
   const [latestExcuse, setLatestExcuse] = React.useState<Excuse | null>(null);
   const [excuses, setExcuses] = useLocalStorage<Excuse[]>('excuses', []);
   const { toast } = useToast();
+  const searchParams = useSearchParams();
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -45,7 +48,7 @@ export default function Home() {
     },
   });
 
-  const handleGenerateExcuse = async (values: z.infer<typeof formSchema>) => {
+  const handleGenerateExcuse = React.useCallback(async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
     setLatestExcuse(null);
     try {
@@ -55,7 +58,6 @@ export default function Home() {
         excuse: result.excuse,
         isFavorite: false,
         createdAt: new Date().toISOString(),
-        randomize: false, // randomize field is no longer used but kept for type compatibility
         ...values,
       };
       setLatestExcuse(newExcuse);
@@ -70,7 +72,21 @@ export default function Home() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [setExcuses, toast]);
+
+  React.useEffect(() => {
+    const situation = searchParams.get('situation');
+    if (situation) {
+      const decodedSituation = decodeURIComponent(situation);
+      form.setValue('situation', decodedSituation);
+      // Use a timeout to ensure the state has updated before submitting
+      setTimeout(() => {
+        form.handleSubmit(handleGenerateExcuse)();
+      }, 100);
+      // Clean the URL
+      router.replace('/', {scroll: false});
+    }
+  }, [searchParams, form, handleGenerateExcuse, router]);
 
   const handleSurpriseMe = async () => {
     setIsLoading(true);
@@ -84,7 +100,6 @@ export default function Home() {
         tone: 'Humorous',
         category: 'Miscellaneous',
         length: 'Medium',
-        randomize: true,
         isFavorite: false,
         createdAt: new Date().toISOString(),
       };
@@ -128,10 +143,10 @@ export default function Home() {
               name="situation"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-base font-semibold">Situation</FormLabel>
+                  <FormLabel className="text-base font-semibold">What's the situation?</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="e.g., I missed my meeting because..."
+                      placeholder="e.g., I missed the meeting because..."
                       className="min-h-[100px] text-base"
                       disabled={isLoading}
                       {...field}
@@ -211,10 +226,19 @@ export default function Home() {
         {!isLoading && !latestExcuse && (
           <div className="text-center py-16 border-2 border-dashed border-border/50 rounded-lg">
              <h2 className="text-xl font-semibold text-muted-foreground">Your masterpiece awaits</h2>
-             <p className="text-muted-foreground mt-2">Fill out the form above to generate your first excuse.</p>
+             <p className="text-muted-foreground mt-2">Fill out the form above or pick a template to start.</p>
           </div>
         )}
       </div>
     </div>
   );
+}
+
+
+export default function Home() {
+  return (
+    <React.Suspense fallback={<div>Loading...</div>}>
+      <HomePageContent />
+    </React.Suspense>
+  )
 }
