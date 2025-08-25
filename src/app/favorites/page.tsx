@@ -54,7 +54,12 @@ export default function FavoritesPage() {
     );
   }
   
-  const sortedFavorites = [...favoriteExcuses].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const sortedFavorites = [...favoriteExcuses].sort((a, b) => {
+    if (a.createdAt && b.createdAt) {
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    }
+    return 0;
+  });
 
   return (
     <div className="container mx-auto max-w-5xl py-8 md:py-12">

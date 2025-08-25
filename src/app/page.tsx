@@ -86,7 +86,10 @@ function HomePageContent() {
         createdAt: new Date().toISOString(),
       };
       setLatestExcuse(newExcuse);
-      setLocalExcuses(prev => [newExcuse, ...prev.filter(e => e.id !== newExcuse.id)]);
+      
+      // Don't save image data to local storage to avoid quota errors
+      const { imageUrl, ...localExcuseData } = newExcuse;
+      setLocalExcuses(prev => [localExcuseData, ...prev.filter(e => e.id !== newExcuse.id)]);
     }
   }
 
@@ -125,7 +128,7 @@ function HomePageContent() {
     } finally {
       setIsLoading(false);
     }
-  }, [user]);
+  }, [user, fetchUserHistory, setLocalExcuses]);
 
   React.useEffect(() => {
     const situation = searchParams.get('situation');
@@ -306,7 +309,7 @@ function HomePageContent() {
             </div>
           </div>
         )}
-        {latestExcuse && <ExcuseCard excuseData={latestExcuse} onToggleFavorite={handleToggleFavorite} isFavorite={userFavorites.includes(latestExcuse.id)} />}
+        {latestExcuse && <ExcuseCard excuseData={latestExcuse} onToggleFavorite={handleToggleFavorite} isFavorite={user ? userFavorites.includes(latestExcuse.id) : (localExcuses.find(e=>e.id === latestExcuse.id)?.isFavorite || false)} />}
         {!isLoading && !latestExcuse && !apiError && (
           <div className="text-center py-16 border-2 border-dashed border-border/50 rounded-lg">
              <h2 className="text-xl font-semibold text-muted-foreground">Your masterpiece awaits</h2>
