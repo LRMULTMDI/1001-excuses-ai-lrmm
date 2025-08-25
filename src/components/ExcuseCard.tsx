@@ -31,14 +31,22 @@ export function ExcuseCard({ excuseData, onToggleFavorite, onUpdateExcuse }: Exc
   };
 
   const handleShare = async () => {
+    const shareData = {
+        title: 'An excuse from One Thousand And One Excuses',
+        text: excuseData.excuse,
+    };
+
     if (navigator.share) {
       try {
-        await navigator.share({
-          title: 'An excuse from One Thousand And One Excuses',
-          text: excuseData.excuse,
-        });
+        await navigator.share(shareData);
       } catch (error) {
         console.error('Error sharing:', error);
+        // Fallback to copy if sharing is cancelled or fails
+        handleCopy();
+        toast({
+          title: 'Sharing failed',
+          description: "Couldn't share the excuse, so it was copied to your clipboard instead.",
+        });
       }
     } else {
        handleCopy();
@@ -50,10 +58,9 @@ export function ExcuseCard({ excuseData, onToggleFavorite, onUpdateExcuse }: Exc
   };
 
   const handleGenerateAudio = async () => {
+    if (excuseData.audioUrl) return;
     setIsGeneratingAudio(true);
     try {
-      // In a real app, you would probably want to store and retrieve this
-      // But for now, we generate it client-side
       const result = await generateAudio(excuseData.excuse);
       onUpdateExcuse(excuseData.id, { audioUrl: result.audioUrl });
     } catch(e) {
