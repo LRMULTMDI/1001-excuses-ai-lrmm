@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -122,14 +123,14 @@ export default function Home() {
     <div className="container mx-auto max-w-3xl py-8 md:py-12">
       <header className="text-center mb-10">
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-          A Thousand and One Excuses
+          ExcuseGenius
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
           Your personal AI-powered excuse generator for any situation.
         </p>
       </header>
 
-      <div className="bg-secondary/30 border border-border rounded-lg p-6 md:p-8">
+      <div className="bg-card border border-border rounded-lg p-6 md:p-8">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleGenerateExcuse)} className="space-y-8">
             <FormField
@@ -141,7 +142,7 @@ export default function Home() {
                   <FormControl>
                     <Textarea
                       placeholder="e.g., I missed my meeting because..."
-                      className="min-h-[100px] text-base bg-background/70"
+                      className="min-h-[100px] text-base"
                       disabled={randomize || isLoading}
                       {...field}
                     />
@@ -157,7 +158,7 @@ export default function Home() {
                     <FormLabel>Tone</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value} disabled={randomize || isLoading}>
                       <FormControl>
-                        <SelectTrigger className="bg-background/70"><SelectValue placeholder="Select a tone" /></SelectTrigger>
+                        <SelectTrigger><SelectValue placeholder="Select a tone" /></SelectTrigger>
                       </FormControl>
                       <SelectContent>{TONES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
                     </Select>
@@ -169,7 +170,7 @@ export default function Home() {
                     <FormLabel>Category</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value} disabled={randomize || isLoading}>
                       <FormControl>
-                        <SelectTrigger className="bg-background/70"><SelectValue placeholder="Select a category" /></SelectTrigger>
+                        <SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger>
                       </FormControl>
                       <SelectContent>{CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                     </Select>
@@ -181,7 +182,7 @@ export default function Home() {
                     <FormLabel>Length</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value} disabled={randomize || isLoading}>
                       <FormControl>
-                        <SelectTrigger className="bg-background/70"><SelectValue placeholder="Select a length" /></SelectTrigger>
+                        <SelectTrigger><SelectValue placeholder="Select a length" /></SelectTrigger>
                       </FormControl>
                       <SelectContent>{LENGTHS.map(l => <SelectItem key={l} value={l}>{l}</SelectItem>)}</SelectContent>
                     </Select>

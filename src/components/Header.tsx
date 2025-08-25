@@ -1,9 +1,15 @@
+
+'use client';
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { MessageSquareQuote, Menu, LogIn, Moon, Sun } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { useTheme } from '@/components/ThemeProvider';
 
 const Header = () => {
+  const { theme, setTheme } = useTheme();
+
   const navLinks = [
     { href: '/', label: 'Generator' },
     { href: '/templates', label: 'Templates' },
@@ -17,7 +23,7 @@ const Header = () => {
         <div className="mr-auto flex items-center">
           <Link href="/" className="flex items-center space-x-2">
             <MessageSquareQuote className="h-6 w-6 text-primary" />
-            <span className="font-bold sm:inline-block">A Thousand and One Excuses</span>
+            <span className="font-bold sm:inline-block">ExcuseGenius</span>
           </Link>
         </div>
         <nav className="hidden items-center space-x-6 text-sm font-medium md:flex">
@@ -36,8 +42,15 @@ const Header = () => {
             <LogIn className="mr-2 h-4 w-4" />
             Sign In
           </Button>
-          <Button variant="ghost" size="icon" className='hidden md:flex'>
-             <Moon className="h-5 w-5" />
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className='hidden md:flex'
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            aria-label="Toggle theme"
+          >
+             <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+             <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
           </Button>
         </div>
         <div className="flex flex-1 items-center justify-end space-x-2 md:hidden">
@@ -51,7 +64,7 @@ const Header = () => {
             <SheetContent side="right">
                 <Link href="/" className="flex items-center space-x-2 mb-8">
                     <MessageSquareQuote className="h-6 w-6 text-primary" />
-                    <span className="font-bold">A Thousand and One Excuses</span>
+                    <span className="font-bold">ExcuseGenius</span>
                 </Link>
               <nav className="grid gap-6 text-lg font-medium">
                 {navLinks.map((link) => (
