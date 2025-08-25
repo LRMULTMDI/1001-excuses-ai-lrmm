@@ -7,7 +7,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { generateExcuse } from '@/ai/flows/generate-excuse';
-import { generateSurpriseExcuse } from '@/ai/flows/surprise-me-excuse';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useAuth } from '@/hooks/useAuth';
 import type { Excuse } from '@/lib/types';
@@ -159,15 +158,21 @@ function HomePageContent() {
     setLatestExcuse(null);
     setApiError(null);
     try {
-      const result = await generateSurpriseExcuse();
-      const excuseData: Omit<Excuse, 'id' | 'createdAt'> = {
-        excuse: result.excuse,
-        situation: 'A surprise!',
-        tone: 'Humorous',
-        category: 'Miscellaneous',
-        length: 'Medium',
+      const randomTone = TONES[Math.floor(Math.random() * TONES.length)];
+      const randomCategory = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
+      const randomLength = LENGTHS[Math.floor(Math.random() * LENGTHS.length)];
+      const randomImageStyle = IMAGE_STYLES[Math.floor(Math.random() * IMAGE_STYLES.length)];
+
+      const surpriseValues = {
+        situation: 'A wild, unbelievable excuse for anything at all.',
+        tone: randomTone,
+        category: randomCategory,
+        length: randomLength,
+        imageStyle: randomImageStyle,
       };
-      await addExcuseToHistory(excuseData);
+
+      await handleGenerateExcuse(surpriseValues);
+      
     } catch (error) {
       handleError(error);
     } finally {
