@@ -23,6 +23,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { collection, addDoc, serverTimestamp, doc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { HowToGuide } from '@/components/HowToGuide';
 
 const TONES = ['Serious', 'Humorous', 'Sarcastic', 'Over-the-Top', 'Dramatic', 'Believable'];
 const CATEGORIES = ['Work', 'School', 'Social Events', 'Relationships', 'Family', 'Miscellaneous'];
@@ -141,12 +142,14 @@ function HomePageContent() {
       };
       form.reset(values);
       
-      // Automatically generate the excuse
       handleGenerateExcuse(values);
 
-      // Clean up the URL by removing the query parameter
-      const newUrl = window.location.pathname;
-      router.replace(newUrl, { scroll: false });
+      // Clean up the URL by removing the query parameter after a short delay
+      // to ensure the state has had time to process.
+      setTimeout(() => {
+        const newUrl = window.location.pathname;
+        router.replace(newUrl, { scroll: false });
+      }, 100);
     }
   }, [searchParams, router, form, handleGenerateExcuse]);
 
@@ -320,10 +323,7 @@ function HomePageContent() {
         )}
         {latestExcuse && <ExcuseCard excuseData={latestExcuse} onToggleFavorite={handleToggleFavorite} isFavorite={user ? userFavorites.includes(latestExcuse.id) : (localExcuses.find(e=>e.id === latestExcuse.id)?.isFavorite || false)} />}
         {!isLoading && !latestExcuse && !apiError && (
-          <div className="text-center py-16 border-2 border-dashed border-border/50 rounded-lg">
-             <h2 className="text-xl font-semibold text-muted-foreground">Your masterpiece awaits</h2>
-             <p className="text-muted-foreground mt-2">Fill out the form above or pick a template to start.</p>
-          </div>
+            <HowToGuide />
         )}
       </div>
     </div>
@@ -338,5 +338,3 @@ export default function Home() {
     </React.Suspense>
   )
 }
-
-    
