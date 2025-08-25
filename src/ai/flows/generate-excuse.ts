@@ -98,7 +98,7 @@ Length: {{length}}
 Image Style: {{imageStyle}}
 
 First, produce ONE original excuse based on the user's request.
-Second, create a simple prompt for an AI image generator that visually represents the excuse, making sure to incorporate the requested image style. For example, if the excuse is about a cat spilling coffee and the style is "Cartoon", the image prompt could be "A funny cartoon of a cat spilling coffee". If the style is "Photorealistic", it could be "A photorealistic image of a cat spilling coffee on a laptop".
+Second, create a simple prompt for an AI image generator that visually represents the excuse. This image prompt MUST incorporate the requested image style. For example, if the excuse is "a cat spilled my coffee" and the style is "Cartoon", the image prompt could be "A funny cartoon of a cat spilling coffee". If the style is "Photorealistic", it could be "A photorealistic image of a cat spilling coffee on a laptop".
 
 Return only the excuse text and the image prompt in the specified format.`,
 });
