@@ -96,7 +96,7 @@ const generateExcuseFlow = ai.defineFlow(
     outputSchema: GenerateExcuseOutputSchema,
   },
   async (input) => {
-    const toneKey = input.tone.toLowerCase().replace(/[\s-]+/g, '_');
+    const toneKey = input.tone.toLowerCase().replace(/\s+/g, '-');
     const templates =
       (promptTemplates as Record<string, string[]>)[toneKey] ||
       promptTemplates.believable;
