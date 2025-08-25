@@ -131,16 +131,25 @@ function HomePageContent() {
   }, [user, fetchUserHistory, setLocalExcuses]);
 
   React.useEffect(() => {
-    const situation = searchParams.get('situation');
-    if (situation) {
-      const decodedSituation = decodeURIComponent(situation);
-      form.setValue('situation', decodedSituation);
-      setTimeout(() => {
-        form.handleSubmit(handleGenerateExcuse)();
-      }, 100);
-      router.replace('/', {scroll: false});
+    const situationParam = searchParams.get('situation');
+    if (situationParam) {
+      const decodedSituation = decodeURIComponent(situationParam);
+      
+      const values = {
+        ...form.getValues(),
+        situation: decodedSituation,
+      };
+      form.reset(values);
+      
+      // Automatically generate the excuse
+      handleGenerateExcuse(values);
+
+      // Clean up the URL by removing the query parameter
+      const newUrl = window.location.pathname;
+      router.replace(newUrl, { scroll: false });
     }
-  }, [searchParams, form, handleGenerateExcuse, router]);
+  }, [searchParams, router, form, handleGenerateExcuse]);
+
 
   const handleSurpriseMe = async () => {
     setIsLoading(true);
@@ -329,3 +338,5 @@ export default function Home() {
     </React.Suspense>
   )
 }
+
+    
