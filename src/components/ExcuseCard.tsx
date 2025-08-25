@@ -26,7 +26,7 @@ export function ExcuseCard({ excuseData, onToggleFavorite }: ExcuseCardProps) {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'An excuse from ExcuseGenius',
+          title: 'An excuse from A Thousand and One Excuses',
           text: excuseData.excuse,
         });
       } catch (error) {
@@ -42,11 +42,11 @@ export function ExcuseCard({ excuseData, onToggleFavorite }: ExcuseCardProps) {
   };
 
   return (
-    <Card className="w-full animate-fade-in-up">
+    <Card className="w-full animate-fade-in-up bg-secondary/30 border-border">
       <CardContent className="p-6">
-        <blockquote className="text-lg font-medium">“{excuseData.excuse}”</blockquote>
+        <blockquote className="text-lg font-medium text-foreground/90">“{excuseData.excuse}”</blockquote>
       </CardContent>
-      <CardFooter className="flex justify-end space-x-1 bg-muted/50 p-2 rounded-b-lg">
+      <CardFooter className="flex justify-end space-x-1 bg-background/30 p-2 rounded-b-lg">
         <Button variant="ghost" size="icon" onClick={handleCopy} aria-label="Copy excuse">
           <Copy className="h-4 w-4" />
         </Button>
