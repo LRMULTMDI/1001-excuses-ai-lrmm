@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  serverActions: {
+    bodySizeLimit: '20mb',
+    timeout: 120, // 2 minutes
+  }
 };
 
 export default nextConfig;

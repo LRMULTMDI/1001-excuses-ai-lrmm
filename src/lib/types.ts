@@ -10,6 +10,7 @@ export interface Excuse {
   isFavorite?: boolean; // This will be determined by checking against user's favorites
   imageUrl?: string;
   audioUrl?: string;
+  videoUrl?: string;
   userId?: string;
   imageStyle?: string;
 }

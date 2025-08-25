@@ -4,7 +4,7 @@
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Copy, Share2, Star, Mic, ImageIcon } from 'lucide-react';
+import { Copy, Share2, Star, Mic, ImageIcon, Film, Loader2 } from 'lucide-react';
 import type { Excuse } from '@/lib/types';
 import Image from 'next/image';
 import { Skeleton } from './ui/skeleton';
@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { generateAudio } from '@/ai/flows/generate-audio';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { generateExcuse } from '@/ai/flows/generate-excuse';
+import { generateVideo } from '@/ai/flows/generate-video';
 
 
 interface ExcuseCardProps {
@@ -24,8 +25,10 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
   const { toast } = useToast();
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [isGeneratingAudio, setIsGeneratingAudio] = useState(false);
+  const [isGeneratingVideo, setIsGeneratingVideo] = useState(false);
   const [imageUrl, setImageUrl] = useState(excuseData.imageUrl);
   const [audioUrl, setAudioUrl] = useState(excuseData.audioUrl);
+  const [videoUrl, setVideoUrl] = useState(excuseData.videoUrl);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(excuseData.excuse);
@@ -78,6 +81,24 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
       setIsGeneratingAudio(false);
     }
   }
+
+  const handleGenerateVideo = async () => {
+    if (videoUrl) return;
+    setIsGeneratingVideo(true);
+    try {
+      const result = await generateVideo(excuseData.excuse);
+      setVideoUrl(result.videoUrl);
+    } catch(e) {
+      console.error(e);
+      toast({
+          variant: 'destructive',
+          title: 'Oh no! Something went wrong.',
+          description: 'There was a problem with generating your video. Please try again.',
+        });
+    } finally {
+      setIsGeneratingVideo(false);
+    }
+  }
   
   const handleGenerateImage = async () => {
     setIsGeneratingImage(true);
@@ -116,12 +137,19 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
 
   return (
     <Card className="w-full animate-fade-in-up bg-card border-border overflow-hidden flex flex-col">
-      {isGeneratingImage && (
-         <div className="aspect-video relative">
-            <Skeleton className="h-full w-full" />
+       {(isGeneratingImage || (!imageUrl && !videoUrl)) && (
+         <div className="aspect-video relative bg-muted/30 flex items-center justify-center">
+            {isGeneratingImage || isGeneratingVideo ? (
+                <div className="flex flex-col items-center gap-2 text-muted-foreground animate-pulse">
+                    <Loader2 className="h-8 w-8 animate-spin" />
+                    <p className="text-sm">{isGeneratingVideo ? 'Brewing video...' : 'Painting pixels...'}</p>
+                </div>
+            ) : (
+                 <ImageIcon className="h-16 w-16 text-muted-foreground/30" />
+            )}
          </div>
       )}
-      {!isGeneratingImage && imageUrl && (
+      {!isGeneratingImage && imageUrl && !videoUrl && (
         <div className="aspect-video relative">
             <Image 
                 src={imageUrl} 
@@ -129,6 +157,18 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
                 fill
                 className="object-cover"
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            />
+        </div>
+      )}
+      {videoUrl && (
+        <div className="aspect-video relative">
+            <video 
+                src={videoUrl} 
+                className="w-full h-full object-cover"
+                controls 
+                autoPlay
+                muted
+                loop
             />
         </div>
       )}
@@ -165,8 +205,12 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
             <TooltipContent><p>Generate Audio</p></TooltipContent>
           </Tooltip>
            <Tooltip>
-            <TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={handleGenerateImage} disabled={isGeneratingImage}><ImageIcon className="h-4 w-4" /></Button></TooltipTrigger>
-            <TooltipContent><p>Regenerate Image</p></TooltipContent>
+            <TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={handleGenerateImage} disabled={isGeneratingImage || !!videoUrl}><ImageIcon className="h-4 w-4" /></Button></TooltipTrigger>
+            <TooltipContent><p>Generate Image</p></TooltipContent>
+          </Tooltip>
+           <Tooltip>
+            <TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={handleGenerateVideo} disabled={isGeneratingVideo || !!videoUrl}><Film className="h-4 w-4" /></Button></TooltipTrigger>
+            <TooltipContent><p>Generate Video</p></TooltipContent>
           </Tooltip>
         </TooltipProvider>
       </CardFooter>
