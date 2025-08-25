@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { MessageSquareQuote, Menu, LogIn, Moon, Sun, User, LogOut } from 'lucide-react';
+import { MessageSquareQuote, Menu, LogIn, Moon, Sun, User, LogOut, UserPlus } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTheme } from 'next-themes';
 import { useAuth } from '@/hooks/useAuth';
@@ -54,12 +54,20 @@ const Header = () => {
               </Button>
             </>
           ) : (
-             <Button variant="ghost" className='hidden md:flex' asChild>
-              <Link href="/settings">
-                <LogIn className="mr-2 h-4 w-4" />
-                Sign In
-              </Link>
-            </Button>
+            <div className='hidden md:flex items-center gap-2'>
+              <Button variant="ghost" asChild>
+                <Link href="/settings">
+                  <LogIn className="mr-2 h-4 w-4" />
+                  Sign In
+                </Link>
+              </Button>
+              <Button asChild>
+                <Link href="/signup">
+                  <UserPlus className="mr-2 h-4 w-4" />
+                  Sign Up
+                </Link>
+              </Button>
+            </div>
           )}
 
           <Button 
@@ -107,12 +115,20 @@ const Header = () => {
                     </Button>
                    </>
                   ) : (
-                    <Button variant="outline" asChild>
-                      <Link href="/settings">
-                        <LogIn className="mr-2 h-4 w-4" />
-                        Sign In
-                      </Link>
-                    </Button>
+                    <div className='grid gap-4'>
+                      <Button variant="outline" asChild>
+                        <Link href="/settings">
+                          <LogIn className="mr-2 h-4 w-4" />
+                          Sign In
+                        </Link>
+                      </Button>
+                      <Button asChild>
+                        <Link href="/signup">
+                          <UserPlus className="mr-2 h-4 w-4" />
+                          Sign Up
+                        </Link>
+                      </Button>
+                    </div>
                   )}
                  <div className="flex items-center gap-4 px-2.5 text-muted-foreground">
                     <span>Theme</span>
