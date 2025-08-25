@@ -3,19 +3,20 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { MessageSquareQuote, Menu, LogIn, Moon, Sun } from 'lucide-react';
+import { MessageSquareQuote, Menu, LogIn, Moon, Sun, User, LogOut } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTheme } from 'next-themes';
+import { useAuth } from '@/hooks/useAuth';
 
 const Header = () => {
   const { theme, setTheme } = useTheme();
+  const { user, signOut } = useAuth();
 
   const navLinks = [
     { href: '/', label: 'Generator' },
     { href: '/templates', label: 'Templates' },
     { href: '/history', label: 'History' },
     { href: '/favorites', label: 'Favorites' },
-    { href: '/settings', label: 'Settings' },
   ];
 
   return (
@@ -38,13 +39,29 @@ const Header = () => {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center ml-6">
-          <Button variant="ghost" className='hidden md:flex' asChild>
-            <Link href="/settings">
-              <LogIn className="mr-2 h-4 w-4" />
-              Sign In
-            </Link>
-          </Button>
+        <div className="flex items-center ml-auto">
+          {user ? (
+            <>
+              <Button variant="ghost" className='hidden md:flex' asChild>
+                <Link href="/settings">
+                  <User className="mr-2 h-4 w-4" />
+                  Profile
+                </Link>
+              </Button>
+               <Button variant="ghost" className='hidden md:flex' onClick={signOut}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Sign Out
+              </Button>
+            </>
+          ) : (
+             <Button variant="ghost" className='hidden md:flex' asChild>
+              <Link href="/settings">
+                <LogIn className="mr-2 h-4 w-4" />
+                Sign In
+              </Link>
+            </Button>
+          )}
+
           <Button 
             variant="ghost" 
             size="icon" 
@@ -55,11 +72,10 @@ const Header = () => {
              <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
              <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
           </Button>
-        </div>
-        <div className="flex flex-1 items-center justify-end space-x-2 md:hidden">
+        
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" className="md:hidden">
                 <Menu className="h-5 w-5" />
                 <span className="sr-only">Toggle Menu</span>
               </Button>
@@ -79,6 +95,39 @@ const Header = () => {
                     {link.label}
                   </Link>
                 ))}
+                 {user ? (
+                   <>
+                    <Link href="/settings" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
+                      <User className="h-5 w-5" />
+                      Profile
+                    </Link>
+                    <Button variant="outline" onClick={signOut}>
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Sign Out
+                    </Button>
+                   </>
+                  ) : (
+                    <Button variant="outline" asChild>
+                      <Link href="/settings">
+                        <LogIn className="mr-2 h-4 w-4" />
+                        Sign In
+                      </Link>
+                    </Button>
+                  )}
+                 <div className="flex items-center gap-4 px-2.5 text-muted-foreground">
+                    <span>Theme</span>
+                    <div className="ml-auto">
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                        aria-label="Toggle theme"
+                      >
+                         <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                         <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                      </Button>
+                    </div>
+                 </div>
               </nav>
             </SheetContent>
           </Sheet>
