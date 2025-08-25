@@ -10,6 +10,8 @@ import Image from 'next/image';
 import { Skeleton } from './ui/skeleton';
 import { useState } from 'react';
 import { generateAudio } from '@/ai/flows/generate-audio';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+
 
 interface ExcuseCardProps {
   excuseData: Excuse;
@@ -91,7 +93,7 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
   }
 
   return (
-    <Card className="w-full animate-fade-in-up bg-card border-border overflow-hidden">
+    <Card className="w-full animate-fade-in-up bg-card border-border overflow-hidden flex flex-col">
       {(isGeneratingImage && !imageUrl) && (
          <div className="aspect-video relative">
             <Skeleton className="h-full w-full" />
@@ -108,8 +110,8 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
             />
         </div>
       )}
-      <CardContent className="p-6">
-        <blockquote className="text-lg font-medium text-foreground/90">“{excuseData.excuse}”</blockquote>
+      <CardContent className="p-6 flex-1">
+        <blockquote className="text-lg font-medium text-foreground/90 leading-relaxed text-balance">“{excuseData.excuse}”</blockquote>
         {isGeneratingAudio && (
           <div className='mt-4'>
             <Skeleton className="h-10 w-full" />
@@ -122,22 +124,29 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
           </audio>
         )}
       </CardContent>
-      <CardFooter className="flex justify-end space-x-1 bg-secondary/30 p-2">
-        <Button variant="ghost" size="icon" onClick={handleCopy} aria-label="Copy excuse">
-          <Copy className="h-4 w-4" />
-        </Button>
-        <Button variant="ghost" size="icon" onClick={() => onToggleFavorite(excuseData.id)} aria-label="Toggle favorite">
-          <Star className={`h-4 w-4 transition-colors ${isFavorite ? 'text-accent fill-accent' : 'text-muted-foreground'}`} />
-        </Button>
-        <Button variant="ghost" size="icon" onClick={handleShare} aria-label="Share excuse">
-          <Share2 className="h-4 w-4" />
-        </Button>
-        <Button variant="ghost" size="icon" onClick={handleGenerateAudio} aria-label="Generate audio" disabled={isGeneratingAudio || !!audioUrl}>
-          <Mic className="h-4 w-4" />
-        </Button>
-        <Button variant="ghost" size="icon" onClick={handleGenerateImage} aria-label="Generate image" disabled={!excuseData.userId || isGeneratingImage || !!imageUrl}>
-          <ImageIcon className="h-4 w-4" />
-        </Button>
+      <CardFooter className="flex justify-end space-x-1 border-t p-2">
+         <TooltipProvider delayDuration={200}>
+          <Tooltip>
+            <TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={handleCopy}><Copy className="h-4 w-4" /></Button></TooltipTrigger>
+            <TooltipContent><p>Copy</p></TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={() => onToggleFavorite(excuseData.id)}><Star className={`h-4 w-4 transition-colors ${isFavorite ? 'text-accent fill-accent' : 'text-muted-foreground'}`} /></Button></TooltipTrigger>
+            <TooltipContent><p>{isFavorite ? 'Unfavorite' : 'Favorite'}</p></TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={handleShare}><Share2 className="h-4 w-4" /></Button></TooltipTrigger>
+            <TooltipContent><p>Share</p></TooltipContent>
+          </Tooltip>
+           <Tooltip>
+            <TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={handleGenerateAudio} disabled={isGeneratingAudio || !!audioUrl}><Mic className="h-4 w-4" /></Button></TooltipTrigger>
+            <TooltipContent><p>Generate Audio</p></TooltipContent>
+          </Tooltip>
+           <Tooltip>
+            <TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={handleGenerateImage} disabled={!excuseData.userId || isGeneratingImage || !!imageUrl}><ImageIcon className="h-4 w-4" /></Button></TooltipTrigger>
+            <TooltipContent><p>Generate Image</p></TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </CardFooter>
     </Card>
   );
