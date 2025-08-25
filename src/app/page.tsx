@@ -60,7 +60,7 @@ function HomePageContent() {
     console.error(error);
     const errorMessage = error.message || 'An unknown error occurred.';
     if (errorMessage.includes('API_KEY_SERVICE_BLOCKED') || errorMessage.includes('403 Forbidden')) {
-      setApiError('The AI service is currently unavailable. Please ensure the "Generative Language API" is enabled in your Google Cloud project and that your API key is correct.');
+      setApiError('The AI service is currently unavailable. To fix this, please go to your Google Cloud project and enable the "Generative Language API".');
     } else {
       toast({
         variant: 'destructive',
@@ -200,7 +200,7 @@ function HomePageContent() {
               <FormField control={form.control} name="category" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Category</FormLabel>
-                    <Select onValuechange={field.onChange} defaultValue={field.value} disabled={isLoading}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
                       <FormControl>
                         <SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger>
                       </FormControl>
