@@ -19,6 +19,7 @@ const GenerateExcuseInputSchema = z.object({
   tone: z.string().describe('The tone of the excuse.'),
   category: z.string().describe('The category of the excuse.'),
   length: z.string().describe('The desired length of the excuse.'),
+  imageStyle: z.string().optional().describe('The desired style of the generated image.'),
 });
 export type GenerateExcuseInput = z.infer<typeof GenerateExcuseInputSchema>;
 
@@ -82,6 +83,7 @@ const excuseGenerationPrompt = ai.definePrompt({
       category: z.string(),
       length: z.string(),
       prompt: z.string(),
+      imageStyle: z.string().optional(),
     })},
     output: {schema: z.object({
         excuse: z.string().describe('The generated excuse.'),
@@ -93,9 +95,10 @@ Here is the user's request:
 Situation: {{{situation}}}
 Category: {{{category}}}
 Length: {{length}}
+Image Style: {{imageStyle}}
 
 First, produce ONE original excuse based on the user's request.
-Second, create a simple 2-3 word prompt for an AI image generator that visually represents the excuse. For example, if the excuse is about a cat spilling coffee, the image prompt could be "cat coffee mess".
+Second, create a simple prompt for an AI image generator that visually represents the excuse, making sure to incorporate the requested image style. For example, if the excuse is about a cat spilling coffee and the style is "Cartoon", the image prompt could be "A funny cartoon of a cat spilling coffee". If the style is "Photorealistic", it could be "A photorealistic image of a cat spilling coffee on a laptop".
 
 Return only the excuse text and the image prompt in the specified format.`,
 });

@@ -11,4 +11,5 @@ export interface Excuse {
   imageUrl?: string;
   audioUrl?: string;
   userId?: string;
+  imageStyle?: string;
 }

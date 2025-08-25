@@ -27,12 +27,15 @@ import { collection, addDoc, serverTimestamp, doc, updateDoc, arrayUnion, arrayR
 const TONES = ['Serious', 'Humorous', 'Sarcastic', 'Over-the-Top', 'Dramatic', 'Believable'];
 const CATEGORIES = ['Work', 'School', 'Social Events', 'Relationships', 'Family', 'Miscellaneous'];
 const LENGTHS = ['Short & Snappy', 'Medium', 'Story Mode'];
+const IMAGE_STYLES = ['Cartoon', 'Minimalist', 'Dramatic', 'Photorealistic'];
+
 
 const formSchema = z.object({
   situation: z.string().min(10, 'Please describe your situation in at least 10 characters.').max(800),
   tone: z.string(),
   category: z.string(),
   length: z.string(),
+  imageStyle: z.string().optional(),
 });
 
 function HomePageContent() {
@@ -52,6 +55,7 @@ function HomePageContent() {
       tone: 'Humorous',
       category: 'Work',
       length: 'Medium',
+      imageStyle: 'Cartoon',
     },
   });
   
@@ -113,6 +117,7 @@ function HomePageContent() {
         tone: values.tone,
         category: values.category,
         length: values.length,
+        imageStyle: values.imageStyle,
       };
       await addExcuseToHistory(excuseData);
     } catch (error) {
@@ -224,7 +229,7 @@ function HomePageContent() {
               )}
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField control={form.control} name="tone" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Tone</FormLabel>
@@ -257,6 +262,18 @@ function HomePageContent() {
                         <SelectTrigger><SelectValue placeholder="Select a length" /></SelectTrigger>
                       </FormControl>
                       <SelectContent>{LENGTHS.map(l => <SelectItem key={l} value={l}>{l}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
+               <FormField control={form.control} name="imageStyle" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Image Style</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
+                      <FormControl>
+                        <SelectTrigger><SelectValue placeholder="Select an image style" /></SelectTrigger>
+                      </FormControl>
+                      <SelectContent>{IMAGE_STYLES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                     </Select>
                   </FormItem>
                 )}

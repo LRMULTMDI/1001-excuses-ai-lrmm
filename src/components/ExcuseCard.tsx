@@ -4,7 +4,7 @@
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Copy, Share2, Star, Mic, Image as ImageIcon } from 'lucide-react';
+import { Copy, Share2, Star, Mic, ImageIcon } from 'lucide-react';
 import type { Excuse } from '@/lib/types';
 import Image from 'next/image';
 import { Skeleton } from './ui/skeleton';
@@ -89,6 +89,7 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
         tone: excuseData.tone,
         category: excuseData.category,
         length: excuseData.length,
+        imageStyle: excuseData.imageStyle || 'Cartoon', // Fallback to a default style
       });
       if (result.imageUrl) {
         setImageUrl(result.imageUrl);
@@ -115,12 +116,12 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
 
   return (
     <Card className="w-full animate-fade-in-up bg-card border-border overflow-hidden flex flex-col">
-      {(isGeneratingImage || !imageUrl) && (
+      {isGeneratingImage && (
          <div className="aspect-video relative">
             <Skeleton className="h-full w-full" />
          </div>
       )}
-      {imageUrl && !isGeneratingImage && (
+      {!isGeneratingImage && imageUrl && (
         <div className="aspect-video relative">
             <Image 
                 src={imageUrl} 
