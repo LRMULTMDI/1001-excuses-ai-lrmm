@@ -52,7 +52,7 @@ export function ExcuseCard({ excuseData, onToggleFavorite }: ExcuseCardProps) {
           <Copy className="h-4 w-4" />
         </Button>
         <Button variant="ghost" size="icon" onClick={() => onToggleFavorite(excuseData.id)} aria-label="Toggle favorite">
-          <Star className={`h-4 w-4 transition-colors ${excuseData.isFavorite ? 'text-yellow-400 fill-yellow-400' : 'text-muted-foreground'}`} />
+          <Star className={`h-4 w-4 transition-colors ${excuseData.isFavorite ? 'text-accent fill-accent' : 'text-muted-foreground'}`} />
         </Button>
         <Button variant="ghost" size="icon" onClick={handleShare} aria-label="Share excuse">
           <Share2 className="h-4 w-4" />

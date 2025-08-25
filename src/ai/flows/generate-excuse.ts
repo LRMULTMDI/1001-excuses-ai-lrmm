@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -70,6 +71,8 @@ const promptTemplates = {
   ],
 };
 
+type ToneKey = keyof typeof promptTemplates;
+
 const prompt = ai.definePrompt({
   name: 'generateExcusePrompt',
   input: {schema: z.object({
@@ -96,10 +99,8 @@ const generateExcuseFlow = ai.defineFlow(
     outputSchema: GenerateExcuseOutputSchema,
   },
   async (input) => {
-    const toneKey = input.tone.toLowerCase().replace(/\s+/g, '-');
-    const templates =
-      (promptTemplates as Record<string, string[]>)[toneKey] ||
-      promptTemplates.believable;
+    const toneKey = input.tone.toLowerCase().replace(/\s+/g, '-') as ToneKey;
+    const templates = promptTemplates[toneKey] || promptTemplates.believable;
     const randomTemplate =
       templates[Math.floor(Math.random() * templates.length)];
 
