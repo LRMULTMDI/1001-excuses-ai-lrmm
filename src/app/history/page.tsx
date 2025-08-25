@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useLocalStorage } from '@/hooks/useLocalStorage';
@@ -32,7 +33,7 @@ export default function HistoryPage() {
       </div>
 
       {sortedExcuses.length > 0 ? (
-        <div className="space-y-4">
+        <div className="grid gap-6 md:grid-cols-2">
           {sortedExcuses.map((excuse) => (
             <ExcuseCard key={excuse.id} excuseData={excuse} onToggleFavorite={handleToggleFavorite} />
           ))}

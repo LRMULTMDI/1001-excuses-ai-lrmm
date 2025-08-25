@@ -8,4 +8,5 @@ export interface Excuse {
   length: string;
   createdAt: string; // ISO string
   isFavorite: boolean;
+  imageUrl?: string;
 }

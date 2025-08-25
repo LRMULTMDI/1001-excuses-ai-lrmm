@@ -24,6 +24,7 @@ export type GenerateExcuseInput = z.infer<typeof GenerateExcuseInputSchema>;
 
 const GenerateExcuseOutputSchema = z.object({
   excuse: z.string().describe('The generated excuse.'),
+  imageUrl: z.string().optional().describe('URL of a generated image relevant to the excuse. Will be a data URI.'),
 });
 export type GenerateExcuseOutput = z.infer<typeof GenerateExcuseOutputSchema>;
 
@@ -73,24 +74,32 @@ const promptTemplates = {
 
 type ToneKey = keyof typeof promptTemplates;
 
-const prompt = ai.definePrompt({
-  name: 'generateExcusePrompt',
-  input: {schema: z.object({
-    situation: z.string(),
-    category: z.string(),
-    length: z.string(),
-    prompt: z.string(),
-  })},
-  output: {schema: GenerateExcuseOutputSchema},
-  prompt: `{{prompt}}
+
+const excuseGenerationPrompt = ai.definePrompt({
+    name: 'generateExcusePrompt',
+    input: {schema: z.object({
+      situation: z.string(),
+      category: z.string(),
+      length: z.string(),
+      prompt: z.string(),
+    })},
+    output: {schema: z.object({
+        excuse: z.string().describe('The generated excuse.'),
+        imagePrompt: z.string().describe('A simple, 2-3 word prompt for an AI image generator that visually represents the excuse.'),
+    })},
+    prompt: `{{prompt}}
 
 Here is the user's request:
 Situation: {{{situation}}}
 Category: {{{category}}}
 Length: {{length}}
 
-Produce ONE original excuse based on the user's request. Return only the excuse text.`,
+First, produce ONE original excuse based on the user's request.
+Second, create a simple 2-3 word prompt for an AI image generator that visually represents the excuse. For example, if the excuse is about a cat spilling coffee, the image prompt could be "cat coffee mess".
+
+Return only the excuse text and the image prompt in the specified format.`,
 });
+
 
 const generateExcuseFlow = ai.defineFlow(
   {
@@ -104,10 +113,26 @@ const generateExcuseFlow = ai.defineFlow(
     const randomTemplate =
       templates[Math.floor(Math.random() * templates.length)];
 
-    const {output} = await prompt({
+    const { output: textOutput } = await excuseGenerationPrompt({
       ...input,
       prompt: randomTemplate,
     });
-    return output!;
+    
+    if(!textOutput){
+        throw new Error("Could not generate excuse text.");
+    }
+
+    const { media } = await ai.generate({
+        model: 'googleai/gemini-2.0-flash-preview-image-generation',
+        prompt: textOutput.imagePrompt,
+        config: {
+          responseModalities: ['TEXT', 'IMAGE'],
+        },
+    });
+
+    return {
+        excuse: textOutput.excuse,
+        imageUrl: media.url
+    };
   }
 );

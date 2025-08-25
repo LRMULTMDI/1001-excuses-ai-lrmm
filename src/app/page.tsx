@@ -58,6 +58,7 @@ function HomePageContent() {
         excuse: result.excuse,
         isFavorite: false,
         createdAt: new Date().toISOString(),
+        imageUrl: result.imageUrl,
         ...values,
       };
       setLatestExcuse(newExcuse);
@@ -214,7 +215,7 @@ function HomePageContent() {
       <div className="mt-12">
         {isLoading && (
           <div className="space-y-4">
-            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-48 w-full" />
             <div className="flex justify-end space-x-2">
               <Skeleton className="h-10 w-10 rounded-full" />
               <Skeleton className="h-10 w-10 rounded-full" />

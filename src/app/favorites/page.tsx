@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useLocalStorage } from '@/hooks/useLocalStorage';
@@ -18,7 +19,7 @@ export default function FavoritesPage() {
       <h1 className="text-3xl md:text-4xl font-bold mb-10">Favorite Excuses</h1>
       
       {favoriteExcuses.length > 0 ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {favoriteExcuses.map((excuse) => (
             <ExcuseCard key={excuse.id} excuseData={excuse} onToggleFavorite={handleToggleFavorite} />
           ))}
