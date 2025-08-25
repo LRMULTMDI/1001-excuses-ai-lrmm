@@ -10,8 +10,15 @@ import { Trash2 } from 'lucide-react';
 export default function HistoryPage() {
   const [excuses, setExcuses] = useLocalStorage<Excuse[]>('excuses', []);
 
+  const updateExcuse = (id: string, updates: Partial<Excuse>) => {
+    setExcuses(prev => prev.map(e => (e.id === id ? { ...e, ...updates } : e)));
+  };
+
   const handleToggleFavorite = (id: string) => {
-    setExcuses(prev => prev.map(e => e.id === id ? { ...e, isFavorite: !e.isFavorite } : e));
+    const excuse = excuses.find(e => e.id === id);
+    if(excuse){
+        updateExcuse(id, { isFavorite: !excuse.isFavorite });
+    }
   };
   
   const handleClearHistory = () => {
@@ -35,7 +42,7 @@ export default function HistoryPage() {
       {sortedExcuses.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2">
           {sortedExcuses.map((excuse) => (
-            <ExcuseCard key={excuse.id} excuseData={excuse} onToggleFavorite={handleToggleFavorite} />
+            <ExcuseCard key={excuse.id} excuseData={excuse} onToggleFavorite={handleToggleFavorite} onUpdateExcuse={updateExcuse} />
           ))}
         </div>
       ) : (

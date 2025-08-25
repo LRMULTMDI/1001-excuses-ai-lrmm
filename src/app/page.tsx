@@ -59,7 +59,6 @@ function HomePageContent() {
         isFavorite: false,
         createdAt: new Date().toISOString(),
         imageUrl: result.imageUrl,
-        ...values,
       };
       setLatestExcuse(newExcuse);
       setExcuses(prev => [newExcuse, ...prev]);
@@ -118,12 +117,20 @@ function HomePageContent() {
     }
   };
 
-  const handleToggleFavorite = (id: string) => {
-    setExcuses(prev => prev.map(e => (e.id === id ? { ...e, isFavorite: !e.isFavorite } : e)));
+  const updateExcuse = (id: string, updates: Partial<Excuse>) => {
+    setExcuses(prev => prev.map(e => (e.id === id ? { ...e, ...updates } : e)));
     if (latestExcuse && latestExcuse.id === id) {
-      setLatestExcuse(prev => (prev ? { ...prev, isFavorite: !prev.isFavorite } : null));
+      setLatestExcuse(prev => (prev ? { ...prev, ...updates } : null));
     }
   };
+
+  const handleToggleFavorite = (id: string) => {
+    const excuse = excuses.find(e => e.id === id);
+    if(excuse){
+        updateExcuse(id, { isFavorite: !excuse.isFavorite });
+    }
+  };
+
 
   return (
     <div className="container mx-auto max-w-3xl py-8 md:py-12">
@@ -223,7 +230,7 @@ function HomePageContent() {
             </div>
           </div>
         )}
-        {latestExcuse && <ExcuseCard excuseData={latestExcuse} onToggleFavorite={handleToggleFavorite} />}
+        {latestExcuse && <ExcuseCard excuseData={latestExcuse} onToggleFavorite={handleToggleFavorite} onUpdateExcuse={updateExcuse} />}
         {!isLoading && !latestExcuse && (
           <div className="text-center py-16 border-2 border-dashed border-border/50 rounded-lg">
              <h2 className="text-xl font-semibold text-muted-foreground">Your masterpiece awaits</h2>

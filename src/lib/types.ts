@@ -9,4 +9,5 @@ export interface Excuse {
   createdAt: string; // ISO string
   isFavorite: boolean;
   imageUrl?: string;
+  audioUrl?: string;
 }
