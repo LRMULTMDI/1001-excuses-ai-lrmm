@@ -42,11 +42,16 @@ function HomePageContent() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       situation: '',
-      tone: 'Serious',
+      tone: 'Humorous',
       category: 'Work',
       length: 'Medium',
     },
   });
+  
+  const addExcuseToHistory = (newExcuse: Excuse) => {
+      setLatestExcuse(newExcuse);
+      setExcuses(prev => [newExcuse, ...prev.filter(e => e.id !== newExcuse.id)]);
+  }
 
   const handleGenerateExcuse = React.useCallback(async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
@@ -59,9 +64,12 @@ function HomePageContent() {
         isFavorite: false,
         createdAt: new Date().toISOString(),
         imageUrl: result.imageUrl,
+        situation: values.situation,
+        tone: values.tone,
+        category: values.category,
+        length: values.length,
       };
-      setLatestExcuse(newExcuse);
-      setExcuses(prev => [newExcuse, ...prev]);
+      addExcuseToHistory(newExcuse);
     } catch (error) {
       console.error(error);
       toast({
@@ -103,8 +111,7 @@ function HomePageContent() {
         isFavorite: false,
         createdAt: new Date().toISOString(),
       };
-      setLatestExcuse(newExcuse);
-      setExcuses(prev => [newExcuse, ...prev]);
+      addExcuseToHistory(newExcuse);
     } catch (error) {
       console.error(error);
       toast({
@@ -117,17 +124,10 @@ function HomePageContent() {
     }
   };
 
-  const updateExcuse = (id: string, updates: Partial<Excuse>) => {
-    setExcuses(prev => prev.map(e => (e.id === id ? { ...e, ...updates } : e)));
-    if (latestExcuse && latestExcuse.id === id) {
-      setLatestExcuse(prev => (prev ? { ...prev, ...updates } : null));
-    }
-  };
-
   const handleToggleFavorite = (id: string) => {
-    const excuse = excuses.find(e => e.id === id);
-    if(excuse){
-        updateExcuse(id, { isFavorite: !excuse.isFavorite });
+    setExcuses(prev => prev.map(e => (e.id === id ? { ...e, isFavorite: !e.isFavorite } : e)));
+    if (latestExcuse && latestExcuse.id === id) {
+      setLatestExcuse(prev => (prev ? { ...prev, isFavorite: !prev.isFavorite } : null));
     }
   };
 
@@ -143,7 +143,7 @@ function HomePageContent() {
         </p>
       </header>
 
-      <div className="bg-card border border-border rounded-lg p-6 md:p-8">
+      <div className="bg-card border border-border rounded-lg p-6 md:p-8 shadow-lg">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleGenerateExcuse)} className="space-y-8">
             <FormField
@@ -155,7 +155,7 @@ function HomePageContent() {
                   <FormControl>
                     <Textarea
                       placeholder="e.g., I missed the meeting because..."
-                      className="min-h-[100px] text-base"
+                      className="min-h-[100px] text-base bg-secondary/30"
                       disabled={isLoading}
                       {...field}
                     />
@@ -230,7 +230,7 @@ function HomePageContent() {
             </div>
           </div>
         )}
-        {latestExcuse && <ExcuseCard excuseData={latestExcuse} onToggleFavorite={handleToggleFavorite} onUpdateExcuse={updateExcuse} />}
+        {latestExcuse && <ExcuseCard excuseData={latestExcuse} onToggleFavorite={handleToggleFavorite} />}
         {!isLoading && !latestExcuse && (
           <div className="text-center py-16 border-2 border-dashed border-border/50 rounded-lg">
              <h2 className="text-xl font-semibold text-muted-foreground">Your masterpiece awaits</h2>

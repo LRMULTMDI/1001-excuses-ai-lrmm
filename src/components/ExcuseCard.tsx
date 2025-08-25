@@ -14,13 +14,14 @@ import { generateAudio } from '@/ai/flows/generate-audio';
 interface ExcuseCardProps {
   excuseData: Excuse;
   onToggleFavorite: (id: string) => void;
-  onUpdateExcuse: (id: string, updates: Partial<Excuse>) => void;
 }
 
-export function ExcuseCard({ excuseData, onToggleFavorite, onUpdateExcuse }: ExcuseCardProps) {
+export function ExcuseCard({ excuseData, onToggleFavorite }: ExcuseCardProps) {
   const { toast } = useToast();
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [isGeneratingAudio, setIsGeneratingAudio] = useState(false);
+  const [imageUrl, setImageUrl] = useState(excuseData.imageUrl);
+  const [audioUrl, setAudioUrl] = useState(excuseData.audioUrl);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(excuseData.excuse);
@@ -41,7 +42,6 @@ export function ExcuseCard({ excuseData, onToggleFavorite, onUpdateExcuse }: Exc
         await navigator.share(shareData);
       } catch (error) {
         console.error('Error sharing:', error);
-        // Fallback to copy if sharing is cancelled or fails
         handleCopy();
         toast({
           title: 'Sharing failed',
@@ -58,11 +58,11 @@ export function ExcuseCard({ excuseData, onToggleFavorite, onUpdateExcuse }: Exc
   };
 
   const handleGenerateAudio = async () => {
-    if (excuseData.audioUrl) return;
+    if (audioUrl) return;
     setIsGeneratingAudio(true);
     try {
       const result = await generateAudio(excuseData.excuse);
-      onUpdateExcuse(excuseData.id, { audioUrl: result.audioUrl });
+      setAudioUrl(result.audioUrl);
     } catch(e) {
       console.error(e);
       toast({
@@ -74,18 +74,32 @@ export function ExcuseCard({ excuseData, onToggleFavorite, onUpdateExcuse }: Exc
       setIsGeneratingAudio(false);
     }
   }
+  
+  const handleGenerateImage = async () => {
+    // Placeholder for image generation logic
+    setIsGeneratingImage(true);
+    // In a real scenario, you would call an AI flow here.
+    // For now, we'll just simulate a delay and set a placeholder image.
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    setImageUrl('https://placehold.co/600x400.png');
+    toast({
+        title: 'Image generated!',
+        description: 'A visual masterpiece has been crafted.',
+    });
+    setIsGeneratingImage(false);
+  }
 
   return (
     <Card className="w-full animate-fade-in-up bg-card border-border overflow-hidden">
-      {isGeneratingImage && (
+      {(isGeneratingImage && !imageUrl) && (
          <div className="aspect-video relative">
             <Skeleton className="h-full w-full" />
          </div>
       )}
-      {excuseData.imageUrl && (
+      {imageUrl && (
         <div className="aspect-video relative">
             <Image 
-                src={excuseData.imageUrl} 
+                src={imageUrl} 
                 alt="Excuse illustration" 
                 fill
                 className="object-cover"
@@ -100,14 +114,14 @@ export function ExcuseCard({ excuseData, onToggleFavorite, onUpdateExcuse }: Exc
             <Skeleton className="h-10 w-full" />
           </div>
         )}
-        {excuseData.audioUrl && (
+        {audioUrl && (
           <audio controls className="w-full mt-4">
-            <source src={excuseData.audioUrl} type="audio/wav" />
+            <source src={audioUrl} type="audio/wav" />
             Your browser does not support the audio element.
           </audio>
         )}
       </CardContent>
-      <CardFooter className="flex justify-end space-x-1 bg-secondary p-2">
+      <CardFooter className="flex justify-end space-x-1 bg-secondary/30 p-2">
         <Button variant="ghost" size="icon" onClick={handleCopy} aria-label="Copy excuse">
           <Copy className="h-4 w-4" />
         </Button>
@@ -117,10 +131,10 @@ export function ExcuseCard({ excuseData, onToggleFavorite, onUpdateExcuse }: Exc
         <Button variant="ghost" size="icon" onClick={handleShare} aria-label="Share excuse">
           <Share2 className="h-4 w-4" />
         </Button>
-        <Button variant="ghost" size="icon" onClick={handleGenerateAudio} aria-label="Generate audio" disabled={isGeneratingAudio || !!excuseData.audioUrl}>
+        <Button variant="ghost" size="icon" onClick={handleGenerateAudio} aria-label="Generate audio" disabled={isGeneratingAudio || !!audioUrl}>
           <Mic className="h-4 w-4" />
         </Button>
-        <Button variant="ghost" size="icon" onClick={() => {}} aria-label="Generate image" disabled={isGeneratingImage || !!excuseData.imageUrl}>
+        <Button variant="ghost" size="icon" onClick={handleGenerateImage} aria-label="Generate image" disabled={isGeneratingImage || !!imageUrl}>
           <ImageIcon className="h-4 w-4" />
         </Button>
       </CardFooter>

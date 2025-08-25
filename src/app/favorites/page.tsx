@@ -8,15 +8,8 @@ import { ExcuseCard } from '@/components/ExcuseCard';
 export default function FavoritesPage() {
   const [excuses, setExcuses] = useLocalStorage<Excuse[]>('excuses', []);
 
-  const updateExcuse = (id: string, updates: Partial<Excuse>) => {
-    setExcuses(prev => prev.map(e => (e.id === id ? { ...e, ...updates } : e)));
-  };
-
   const handleToggleFavorite = (id: string) => {
-    const excuse = excuses.find(e => e.id === id);
-    if(excuse){
-        updateExcuse(id, { isFavorite: !excuse.isFavorite });
-    }
+    setExcuses(prev => prev.map(e => (e.id === id ? { ...e, isFavorite: !e.isFavorite } : e)));
   };
   
   const favoriteExcuses = excuses.filter(e => e.isFavorite).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -28,7 +21,7 @@ export default function FavoritesPage() {
       {favoriteExcuses.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {favoriteExcuses.map((excuse) => (
-            <ExcuseCard key={excuse.id} excuseData={excuse} onToggleFavorite={handleToggleFavorite} onUpdateExcuse={updateExcuse} />
+            <ExcuseCard key={excuse.id} excuseData={excuse} onToggleFavorite={handleToggleFavorite} />
           ))}
         </div>
       ) : (

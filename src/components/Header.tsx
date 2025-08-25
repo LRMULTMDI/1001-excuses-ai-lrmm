@@ -15,6 +15,7 @@ const Header = () => {
     { href: '/templates', label: 'Templates' },
     { href: '/history', label: 'History' },
     { href: '/favorites', label: 'Favorites' },
+    { href: '/settings', label: 'Settings' },
   ];
 
   return (
@@ -38,9 +39,11 @@ const Header = () => {
           ))}
         </nav>
         <div className="flex items-center ml-6">
-          <Button variant="ghost" className='hidden md:flex'>
-            <LogIn className="mr-2 h-4 w-4" />
-            Sign In
+          <Button variant="ghost" className='hidden md:flex' asChild>
+            <Link href="/settings">
+              <LogIn className="mr-2 h-4 w-4" />
+              Sign In
+            </Link>
           </Button>
           <Button 
             variant="ghost" 
