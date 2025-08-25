@@ -10,13 +10,12 @@ import { generateSurpriseExcuse } from '@/ai/flows/surprise-me-excuse';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import type { Excuse } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { ExcuseCard } from '@/components/ExcuseCard';
-import { Sparkles, WandSparkles, Bot } from 'lucide-react';
+import { Sparkles, WandSparkles } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const TONES = ['Serious', 'Humorous', 'Sarcastic', 'Over-the-Top', 'Believable'];
@@ -28,7 +27,6 @@ const formSchema = z.object({
   tone: z.string(),
   category: z.string(),
   length: z.string(),
-  randomize: z.boolean(),
 });
 
 export default function Home() {
@@ -44,17 +42,8 @@ export default function Home() {
       tone: 'Serious',
       category: 'Work',
       length: 'Medium',
-      randomize: false,
     },
   });
-
-  const randomize = form.watch('randomize');
-
-  React.useEffect(() => {
-    if (randomize) {
-      form.clearErrors('situation');
-    }
-  }, [randomize, form]);
 
   const handleGenerateExcuse = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
@@ -66,6 +55,7 @@ export default function Home() {
         excuse: result.excuse,
         isFavorite: false,
         createdAt: new Date().toISOString(),
+        randomize: false, // randomize field is no longer used but kept for type compatibility
         ...values,
       };
       setLatestExcuse(newExcuse);
@@ -143,7 +133,7 @@ export default function Home() {
                     <Textarea
                       placeholder="e.g., I missed my meeting because..."
                       className="min-h-[100px] text-base"
-                      disabled={randomize || isLoading}
+                      disabled={isLoading}
                       {...field}
                     />
                   </FormControl>
@@ -156,7 +146,7 @@ export default function Home() {
               <FormField control={form.control} name="tone" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Tone</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={randomize || isLoading}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
                       <FormControl>
                         <SelectTrigger><SelectValue placeholder="Select a tone" /></SelectTrigger>
                       </FormControl>
@@ -168,7 +158,7 @@ export default function Home() {
               <FormField control={form.control} name="category" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Category</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={randomize || isLoading}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
                       <FormControl>
                         <SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger>
                       </FormControl>
@@ -180,7 +170,7 @@ export default function Home() {
               <FormField control={form.control} name="length" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Length</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={randomize || isLoading}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
                       <FormControl>
                         <SelectTrigger><SelectValue placeholder="Select a length" /></SelectTrigger>
                       </FormControl>
@@ -190,23 +180,7 @@ export default function Home() {
                 )}
               />
             </div>
-
-            <FormField
-              control={form.control}
-              name="randomize"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-center justify-between rounded-lg border border-border bg-background/50 p-4">
-                   <div className="flex items-center space-x-3">
-                    <Bot className="h-5 w-5 text-primary"/>
-                    <FormLabel className="text-base m-0">Let AI choose the best options for my situation</FormLabel>
-                  </div>
-                  <FormControl>
-                    <Switch checked={field.value} onCheckedChange={field.onChange} disabled={isLoading} />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-
+            
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
               <Button type="submit" size="lg" className="flex-1" disabled={isLoading}>
                 <WandSparkles className="mr-2 h-5 w-5" />

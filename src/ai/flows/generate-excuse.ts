@@ -18,7 +18,6 @@ const GenerateExcuseInputSchema = z.object({
   tone: z.string().describe('The tone of the excuse.'),
   category: z.string().describe('The category of the excuse.'),
   length: z.string().describe('The desired length of the excuse.'),
-  randomize: z.boolean().optional().describe('Whether to generate a random excuse.'),
 });
 export type GenerateExcuseInput = z.infer<typeof GenerateExcuseInputSchema>;
 
@@ -27,37 +26,67 @@ const GenerateExcuseOutputSchema = z.object({
 });
 export type GenerateExcuseOutput = z.infer<typeof GenerateExcuseOutputSchema>;
 
-export async function generateExcuse(input: GenerateExcuseInput): Promise<GenerateExcuseOutput> {
+export async function generateExcuse(
+  input: GenerateExcuseInput
+): Promise<GenerateExcuseOutput> {
   return generateExcuseFlow(input);
 }
 
+const promptTemplates = {
+  serious: [
+    `You are a professional assistant creating a polite and respectful excuse. The excuse should be formal, concise, and appropriate for professional settings like work. Avoid humor or exaggeration.`,
+    `Generate a realistic, polite excuse for the given situation that sounds completely natural and convincing.`,
+    `Write a professional-sounding excuse suitable for work or formal settings.`,
+  ],
+  humorous: [
+    `You are a comedy writer who specializes in ridiculous excuses. The excuse must be unexpected, clever, and guaranteed to make the reader laugh. Avoid common clichés and make it sound like it could almost be true.`,
+    `Create a short, absurdly funny excuse that will make people laugh but still kind of make sense.`,
+    `Write a hilariously over-the-top excuse that involves something unexpected like squirrels, UFOs, or malfunctioning kitchen appliances.`,
+    `Make up a comically dramatic excuse that sounds ridiculous yet oddly plausible.`,
+    `Write a witty, sarcastic excuse that makes the user sound charming rather than irresponsible.`,
+  ],
+  sarcastic: [
+    `You are a sarcastic comedian who delivers excuses dripping with irony and wit. The excuse should sound obviously exaggerated and slightly mocking. It should amuse the reader while making them doubt your sincerity.`,
+    `Write a witty, sarcastic excuse for the situation that makes the user sound charmingly irresponsible.`,
+  ],
+  'over-the-top': [
+    `You are an over-the-top storyteller who makes excuses sound epic and absurd. The excuse should escalate wildly and end with an outrageous twist. Use colorful, exaggerated descriptions.`,
+    `Write an overly dramatic, soap-opera-level excuse with intense emotions.`,
+    `Create a suspenseful excuse that sounds like the plot of a movie.`,
+  ],
+  dramatic: [
+    `You are a drama novelist writing the most intense excuse possible. The excuse should feel like a plot twist in a movie, with heightened emotions. Use vivid imagery and emotional language.`,
+    `Write an overly dramatic, soap-opera-level excuse for the situation with intense emotions.`,
+    `Create a suspenseful excuse for the situation that sounds like the plot of a movie.`,
+    `Write an excuse for the situation that is full of mystery and leaves people curious.`,
+    `Make an excuse for the situation that is exaggerated and emotional but still feels possible.`,
+  ],
+  believable: [
+    `You are a master at crafting realistic, convincing excuses that sound truthful. Ensure the excuse is detailed enough to be believable, with subtle personal touches. Avoid sounding robotic or generic.`,
+    `Generate a realistic, polite excuse for the situation that sounds completely natural and convincing.`,
+    `Write a professional-sounding excuse for the situation suitable for work or formal settings.`,
+    `Give me a short, believable excuse for the situation that won’t raise suspicion.`,
+    `Write an excuse for the situation that is casual and friendly, as if talking to a friend.`,
+  ],
+};
+
 const prompt = ai.definePrompt({
   name: 'generateExcusePrompt',
-  input: {schema: GenerateExcuseInputSchema},
+  input: {schema: z.object({
+    situation: z.string(),
+    category: z.string(),
+    length: z.string(),
+    prompt: z.string(),
+  })},
   output: {schema: GenerateExcuseOutputSchema},
-  prompt: `You are an expert excuse generator. Your task is to produce ONE original excuse based on the user's request.
+  prompt: `{{prompt}}
 
-{{#if randomize}}
-  Produce one unique, creative, surprising excuse. Make it entertaining, original, and concise (1-3 sentences).
-{{else}}
-  Situation: {{{situation}}}
-  Category: {{{category}}}
-  Length: {{length}}
-  
-  {{#if (eq tone "Serious")}}
-    You are a professional assistant creating a polite and respectful excuse. The excuse should be formal, concise, and appropriate for professional settings. Avoid humor or exaggeration.
-  {{else if (eq tone "Humorous")}}
-    You are a comedy writer who specializes in ridiculous excuses. The excuse must be unexpected, clever, and guaranteed to make the reader laugh. Avoid common clichés and make it sound like it could almost be true.
-  {{else if (eq tone "Sarcastic")}}
-    You are a sarcastic comedian who delivers excuses dripping with irony and wit. The excuse should sound obviously exaggerated and slightly mocking. It should amuse the reader while making them doubt your sincerity.
-  {{else if (eq tone "Over-the-Top")}}
-    You are an over-the-top storyteller who makes excuses sound epic and absurd. The excuse should escalate wildly and end with an outrageous twist. Use colorful, exaggerated descriptions.
-  {{else if (eq tone "Dramatic")}}
-    You are a drama novelist writing the most intense excuse possible. The excuse should feel like a plot twist in a movie, with heightened emotions. Use vivid imagery and emotional language.
-  {{else}}
-    You are a master at crafting realistic, convincing excuses that sound truthful. Ensure the excuse is detailed enough to be believable, with subtle personal touches. Avoid sounding robotic or generic.
-  {{/if}}
-{{/if}}`,
+Here is the user's request:
+Situation: {{{situation}}}
+Category: {{{category}}}
+Length: {{length}}
+
+Produce ONE original excuse based on the user's request. Return only the excuse text.`,
 });
 
 const generateExcuseFlow = ai.defineFlow(
@@ -66,14 +95,18 @@ const generateExcuseFlow = ai.defineFlow(
     inputSchema: GenerateExcuseInputSchema,
     outputSchema: GenerateExcuseOutputSchema,
   },
-  async input => {
-    // A little helper to make the prompt logic cleaner
-    const handlebars = await import('handlebars');
-    handlebars.registerHelper('eq', function (a, b) {
-      return a === b;
-    });
+  async (input) => {
+    const toneKey = input.tone.toLowerCase().replace(/[\s-]+/g, '_');
+    const templates =
+      (promptTemplates as Record<string, string[]>)[toneKey] ||
+      promptTemplates.believable;
+    const randomTemplate =
+      templates[Math.floor(Math.random() * templates.length)];
 
-    const {output} = await prompt(input);
+    const {output} = await prompt({
+      ...input,
+      prompt: randomTemplate,
+    });
     return output!;
   }
 );
