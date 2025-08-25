@@ -11,13 +11,18 @@ import {
   updateProfile,
   type User
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, serverTimestamp, collection, query, where, getDocs, orderBy } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
+import type { Excuse } from '@/lib/types';
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
+  userFavorites: string[];
+  userHistory: Excuse[];
+  setUserFavorites: React.Dispatch<React.SetStateAction<string[]>>;
+  fetchUserHistory: () => void;
   signUpWithEmail: (email: string, password: string, displayName: string) => Promise<any>;
   signInWithEmail: (email: string, password: string) => Promise<any>;
   signInWithGoogle: () => Promise<any>;
@@ -30,24 +35,53 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [userFavorites, setUserFavorites] = useState<string[]>([]);
+  const [userHistory, setUserHistory] = useState<Excuse[]>([]);
   const router = useRouter();
+
+  const fetchUserHistory = async (uid?: string) => {
+    const userId = uid || user?.uid;
+    if (!userId) return;
+
+    const excusesRef = collection(db, 'excuses');
+    const q = query(excusesRef, where('userId', '==', userId), orderBy('createdAt', 'desc'));
+    
+    try {
+      const querySnapshot = await getDocs(q);
+      const historyItems = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+        createdAt: doc.data().createdAt?.toDate().toISOString() // Convert timestamp
+      } as Excuse));
+      setUserHistory(historyItems);
+    } catch (error) {
+      console.error("Error fetching user history: ", error);
+      setUserHistory([]);
+    }
+  };
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
-        const userDoc = await getDoc(doc(db, 'users', user.uid));
+        const userRef = doc(db, 'users', user.uid);
+        const userDoc = await getDoc(userRef);
         if (userDoc.exists()) {
-          setUser({
-            ...user,
-            ...userDoc.data(),
-          } as User);
+          const userData = userDoc.data();
+          setUser({ ...user, ...userData } as User);
+          setUserFavorites(userData.favorites || []);
+          fetchUserHistory(user.uid);
         } else {
            await createUserProfile(user, user.displayName || 'New User');
            const newUserDoc = await getDoc(doc(db, 'users', user.uid));
-           setUser({ ...user, ...newUserDoc.data() } as User);
+           const newUserData = newUserDoc.data();
+           setUser({ ...user, ...newUserData } as User);
+           setUserFavorites(newUserData?.favorites || []);
+           fetchUserHistory(user.uid);
         }
       } else {
         setUser(null);
+        setUserFavorites([]);
+        setUserHistory([]);
       }
       setLoading(false);
     });
@@ -67,7 +101,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           photoURL: user.photoURL,
           createdAt: serverTimestamp(),
           favorites: [],
-          excuse_history: []
+          excuse_history: [],
+          settings: {
+            preferred_tone: "Humorous",
+            preferred_output: "text+image"
+          }
         });
       }
   }
@@ -90,10 +128,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const provider = new GoogleAuthProvider();
     const result = await signInWithPopup(auth, provider);
     const user = result.user;
-    
     await createUserProfile(user, user.displayName || "Google User");
-    const userDoc = await getDoc(doc(db, 'users', user.uid));
-    setUser({ ...user, ...userDoc.data() } as User);
     return result;
   };
 
@@ -113,7 +148,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, signUpWithEmail, signInWithEmail, signInWithGoogle, signOut, updateUserProfile }}>
+    <AuthContext.Provider value={{ 
+        user, 
+        loading, 
+        signUpWithEmail, 
+        signInWithEmail, 
+        signInWithGoogle, 
+        signOut, 
+        updateUserProfile,
+        userFavorites,
+        setUserFavorites,
+        userHistory,
+        fetchUserHistory,
+    }}>
       {children}
     </AuthContext.Provider>
   );

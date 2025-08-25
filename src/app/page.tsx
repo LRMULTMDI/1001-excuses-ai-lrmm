@@ -9,6 +9,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { generateExcuse } from '@/ai/flows/generate-excuse';
 import { generateSurpriseExcuse } from '@/ai/flows/surprise-me-excuse';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { useAuth } from '@/hooks/useAuth';
 import type { Excuse } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -20,6 +21,8 @@ import { Sparkles, WandSparkles } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
+import { db } from '@/lib/firebase';
+import { collection, addDoc, serverTimestamp, doc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
 
 const TONES = ['Serious', 'Humorous', 'Sarcastic', 'Over-the-Top', 'Dramatic', 'Believable'];
 const CATEGORIES = ['Work', 'School', 'Social Events', 'Relationships', 'Family', 'Miscellaneous'];
@@ -35,7 +38,8 @@ const formSchema = z.object({
 function HomePageContent() {
   const [isLoading, setIsLoading] = React.useState(false);
   const [latestExcuse, setLatestExcuse] = React.useState<Excuse | null>(null);
-  const [excuses, setExcuses] = useLocalStorage<Excuse[]>('excuses', []);
+  const [localExcuses, setLocalExcuses] = useLocalStorage<Excuse[]>('excuses', []);
+  const { user, userFavorites, setUserFavorites, fetchUserHistory } = useAuth();
   const [apiError, setApiError] = React.useState<string | null>(null);
   const { toast } = useToast();
   const searchParams = useSearchParams();
@@ -51,9 +55,35 @@ function HomePageContent() {
     },
   });
   
-  const addExcuseToHistory = (newExcuse: Excuse) => {
+  const addExcuseToHistory = async (excuseData: Omit<Excuse, 'id' | 'createdAt'>) => {
+    if (user) {
+      try {
+        const docRef = await addDoc(collection(db, 'excuses'), {
+          ...excuseData,
+          userId: user.uid,
+          createdAt: serverTimestamp(),
+        });
+        const newExcuse: Excuse = {
+          ...excuseData,
+          id: docRef.id,
+          createdAt: new Date().toISOString(),
+          userId: user.uid,
+        };
+        setLatestExcuse(newExcuse);
+        fetchUserHistory(); // Refresh history from Firestore
+      } catch (error) {
+        console.error("Error adding document: ", error);
+        toast({ variant: 'destructive', title: 'Could not save excuse to your history.' });
+      }
+    } else {
+      const newExcuse: Excuse = {
+        ...excuseData,
+        id: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+      };
       setLatestExcuse(newExcuse);
-      setExcuses(prev => [newExcuse, ...prev.filter(e => e.id !== newExcuse.id)]);
+      setLocalExcuses(prev => [newExcuse, ...prev.filter(e => e.id !== newExcuse.id)]);
+    }
   }
 
   const handleError = (error: any) => {
@@ -76,35 +106,30 @@ function HomePageContent() {
     setApiError(null);
     try {
       const result = await generateExcuse(values);
-      const newExcuse: Excuse = {
-        id: new Date().toISOString(),
+      const excuseData: Omit<Excuse, 'id'|'createdAt'> = {
         excuse: result.excuse,
-        isFavorite: false,
-        createdAt: new Date().toISOString(),
         imageUrl: result.imageUrl,
         situation: values.situation,
         tone: values.tone,
         category: values.category,
         length: values.length,
       };
-      addExcuseToHistory(newExcuse);
+      await addExcuseToHistory(excuseData);
     } catch (error) {
       handleError(error);
     } finally {
       setIsLoading(false);
     }
-  }, [setExcuses, toast]);
+  }, [user]);
 
   React.useEffect(() => {
     const situation = searchParams.get('situation');
     if (situation) {
       const decodedSituation = decodeURIComponent(situation);
       form.setValue('situation', decodedSituation);
-      // Use a timeout to ensure the state has updated before submitting
       setTimeout(() => {
         form.handleSubmit(handleGenerateExcuse)();
       }, 100);
-      // Clean the URL
       router.replace('/', {scroll: false});
     }
   }, [searchParams, form, handleGenerateExcuse, router]);
@@ -115,17 +140,14 @@ function HomePageContent() {
     setApiError(null);
     try {
       const result = await generateSurpriseExcuse();
-      const newExcuse: Excuse = {
-        id: new Date().toISOString(),
+      const excuseData: Omit<Excuse, 'id' | 'createdAt'> = {
         excuse: result.excuse,
         situation: 'A surprise!',
         tone: 'Humorous',
         category: 'Miscellaneous',
         length: 'Medium',
-        isFavorite: false,
-        createdAt: new Date().toISOString(),
       };
-      addExcuseToHistory(newExcuse);
+      await addExcuseToHistory(excuseData);
     } catch (error) {
       handleError(error);
     } finally {
@@ -133,13 +155,31 @@ function HomePageContent() {
     }
   };
 
-  const handleToggleFavorite = (id: string) => {
-    setExcuses(prev => prev.map(e => (e.id === id ? { ...e, isFavorite: !e.isFavorite } : e)));
-    if (latestExcuse && latestExcuse.id === id) {
-      setLatestExcuse(prev => (prev ? { ...prev, isFavorite: !prev.isFavorite } : null));
+  const handleToggleFavorite = async (id: string) => {
+    if (user) {
+      const userRef = doc(db, 'users', user.uid);
+      const isFavorite = userFavorites.includes(id);
+      try {
+        await updateDoc(userRef, {
+          favorites: isFavorite ? arrayRemove(id) : arrayUnion(id)
+        });
+        setUserFavorites(prev => isFavorite ? prev.filter(favId => favId !== id) : [...prev, id]);
+         if (latestExcuse && latestExcuse.id === id) {
+          setLatestExcuse(prev => (prev ? { ...prev, isFavorite: !isFavorite } : null));
+        }
+      } catch (error) {
+         console.error("Error updating favorites: ", error);
+         toast({ variant: 'destructive', title: 'Could not update favorites.' });
+      }
+    } else {
+      // Fallback to local storage for non-logged-in users
+      const updatedExcuses = localExcuses.map(e => (e.id === id ? { ...e, isFavorite: !e.isFavorite } : e));
+      setLocalExcuses(updatedExcuses);
+       if (latestExcuse && latestExcuse.id === id) {
+        setLatestExcuse(prev => (prev ? { ...prev, isFavorite: !prev.isFavorite } : null));
+      }
     }
   };
-
 
   return (
     <div className="container mx-auto max-w-3xl py-8 md:py-12">
@@ -249,7 +289,7 @@ function HomePageContent() {
             </div>
           </div>
         )}
-        {latestExcuse && <ExcuseCard excuseData={latestExcuse} onToggleFavorite={handleToggleFavorite} />}
+        {latestExcuse && <ExcuseCard excuseData={latestExcuse} onToggleFavorite={handleToggleFavorite} isFavorite={userFavorites.includes(latestExcuse.id)} />}
         {!isLoading && !latestExcuse && !apiError && (
           <div className="text-center py-16 border-2 border-dashed border-border/50 rounded-lg">
              <h2 className="text-xl font-semibold text-muted-foreground">Your masterpiece awaits</h2>

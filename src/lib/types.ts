@@ -7,7 +7,8 @@ export interface Excuse {
   category: string;
   length: string;
   createdAt: string; // ISO string
-  isFavorite: boolean;
+  isFavorite?: boolean; // This will be determined by checking against user's favorites
   imageUrl?: string;
   audioUrl?: string;
+  userId?: string;
 }

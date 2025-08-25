@@ -14,9 +14,10 @@ import { generateAudio } from '@/ai/flows/generate-audio';
 interface ExcuseCardProps {
   excuseData: Excuse;
   onToggleFavorite: (id: string) => void;
+  isFavorite: boolean;
 }
 
-export function ExcuseCard({ excuseData, onToggleFavorite }: ExcuseCardProps) {
+export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseCardProps) {
   const { toast } = useToast();
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [isGeneratingAudio, setIsGeneratingAudio] = useState(false);
@@ -76,15 +77,15 @@ export function ExcuseCard({ excuseData, onToggleFavorite }: ExcuseCardProps) {
   }
   
   const handleGenerateImage = async () => {
-    // Placeholder for image generation logic
+    // This is now handled by the main generation flow, but we can keep it for future use.
+    if (imageUrl) return;
     setIsGeneratingImage(true);
-    // In a real scenario, you would call an AI flow here.
-    // For now, we'll just simulate a delay and set a placeholder image.
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    // In a real scenario, you could have a flow to regenerate just the image
     setImageUrl('https://placehold.co/600x400.png');
     toast({
-        title: 'Image generated!',
-        description: 'A visual masterpiece has been crafted.',
+        title: 'Image regenerated!',
+        description: 'A new visual masterpiece has been crafted.',
     });
     setIsGeneratingImage(false);
   }
@@ -126,7 +127,7 @@ export function ExcuseCard({ excuseData, onToggleFavorite }: ExcuseCardProps) {
           <Copy className="h-4 w-4" />
         </Button>
         <Button variant="ghost" size="icon" onClick={() => onToggleFavorite(excuseData.id)} aria-label="Toggle favorite">
-          <Star className={`h-4 w-4 transition-colors ${excuseData.isFavorite ? 'text-accent fill-accent' : 'text-muted-foreground'}`} />
+          <Star className={`h-4 w-4 transition-colors ${isFavorite ? 'text-accent fill-accent' : 'text-muted-foreground'}`} />
         </Button>
         <Button variant="ghost" size="icon" onClick={handleShare} aria-label="Share excuse">
           <Share2 className="h-4 w-4" />
@@ -134,7 +135,7 @@ export function ExcuseCard({ excuseData, onToggleFavorite }: ExcuseCardProps) {
         <Button variant="ghost" size="icon" onClick={handleGenerateAudio} aria-label="Generate audio" disabled={isGeneratingAudio || !!audioUrl}>
           <Mic className="h-4 w-4" />
         </Button>
-        <Button variant="ghost" size="icon" onClick={handleGenerateImage} aria-label="Generate image" disabled={isGeneratingImage || !!imageUrl}>
+        <Button variant="ghost" size="icon" onClick={handleGenerateImage} aria-label="Generate image" disabled={!excuseData.userId || isGeneratingImage || !!imageUrl}>
           <ImageIcon className="h-4 w-4" />
         </Button>
       </CardFooter>
