@@ -19,7 +19,7 @@ import { ExcuseCard } from '@/components/ExcuseCard';
 import { Sparkles, WandSparkles } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const TONES = ['Serious', 'Humorous', 'Sarcastic', 'Over-the-Top', 'Believable'];
+const TONES = ['Serious', 'Humorous', 'Sarcastic', 'Over-the-Top', 'Dramatic', 'Believable'];
 const CATEGORIES = ['Work', 'School', 'Social Events', 'Relationships', 'Family', 'Miscellaneous'];
 const LENGTHS = ['Short & Snappy', 'Medium', 'Story Mode'];
 
@@ -128,7 +128,7 @@ function HomePageContent() {
     <div className="container mx-auto max-w-3xl py-8 md:py-12">
       <header className="text-center mb-10">
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-          ExcuseGenius
+          One Thousand And One Excuses
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
           Your personal AI-powered excuse generator for any situation.

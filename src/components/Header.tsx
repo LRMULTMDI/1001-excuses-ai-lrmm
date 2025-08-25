@@ -23,7 +23,7 @@ const Header = () => {
         <div className="mr-auto flex items-center">
           <Link href="/" className="flex items-center space-x-2">
             <MessageSquareQuote className="h-6 w-6 text-primary" />
-            <span className="font-bold sm:inline-block">ExcuseGenius</span>
+            <span className="font-bold sm:inline-block">One Thousand And One Excuses</span>
           </Link>
         </div>
         <nav className="hidden items-center space-x-6 text-sm font-medium md:flex">
@@ -64,7 +64,7 @@ const Header = () => {
             <SheetContent side="right">
                 <Link href="/" className="flex items-center space-x-2 mb-8">
                     <MessageSquareQuote className="h-6 w-6 text-primary" />
-                    <span className="font-bold">ExcuseGenius</span>
+                    <span className="font-bold">One Thousand And One Excuses</span>
                 </Link>
               <nav className="grid gap-6 text-lg font-medium">
                 {navLinks.map((link) => (

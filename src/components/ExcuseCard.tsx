@@ -27,7 +27,7 @@ export function ExcuseCard({ excuseData, onToggleFavorite }: ExcuseCardProps) {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'An excuse from ExcuseGenius',
+          title: 'An excuse from One Thousand And One Excuses',
           text: excuseData.excuse,
         });
       } catch (error) {

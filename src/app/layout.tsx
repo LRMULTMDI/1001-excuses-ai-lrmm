@@ -5,7 +5,7 @@ import Header from '@/components/Header';
 import { ThemeProvider } from '@/components/ThemeProvider';
 
 export const metadata: Metadata = {
-  title: 'ExcuseGenius',
+  title: 'One Thousand And One Excuses',
   description: 'Your personal AI-powered excuse generator for any situation.',
 };
 
