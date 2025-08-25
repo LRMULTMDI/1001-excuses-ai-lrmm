@@ -18,6 +18,8 @@ import { useToast } from '@/hooks/use-toast';
 import { ExcuseCard } from '@/components/ExcuseCard';
 import { Sparkles, WandSparkles } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Terminal } from 'lucide-react';
 
 const TONES = ['Serious', 'Humorous', 'Sarcastic', 'Over-the-Top', 'Dramatic', 'Believable'];
 const CATEGORIES = ['Work', 'School', 'Social Events', 'Relationships', 'Family', 'Miscellaneous'];
@@ -34,6 +36,7 @@ function HomePageContent() {
   const [isLoading, setIsLoading] = React.useState(false);
   const [latestExcuse, setLatestExcuse] = React.useState<Excuse | null>(null);
   const [excuses, setExcuses] = useLocalStorage<Excuse[]>('excuses', []);
+  const [apiError, setApiError] = React.useState<string | null>(null);
   const { toast } = useToast();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -53,9 +56,24 @@ function HomePageContent() {
       setExcuses(prev => [newExcuse, ...prev.filter(e => e.id !== newExcuse.id)]);
   }
 
+  const handleError = (error: any) => {
+    console.error(error);
+    const errorMessage = error.message || 'An unknown error occurred.';
+    if (errorMessage.includes('API_KEY_SERVICE_BLOCKED') || errorMessage.includes('403 Forbidden')) {
+      setApiError('The AI service is currently unavailable. Please ensure the "Generative Language API" is enabled in your Google Cloud project and that your API key is correct.');
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Oh no! Something went wrong.',
+        description: 'There was a problem with generating your excuse. Please try again.',
+      });
+    }
+  }
+
   const handleGenerateExcuse = React.useCallback(async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
     setLatestExcuse(null);
+    setApiError(null);
     try {
       const result = await generateExcuse(values);
       const newExcuse: Excuse = {
@@ -71,12 +89,7 @@ function HomePageContent() {
       };
       addExcuseToHistory(newExcuse);
     } catch (error) {
-      console.error(error);
-      toast({
-        variant: 'destructive',
-        title: 'Oh no! Something went wrong.',
-        description: 'There was a problem with generating your excuse. Please try again.',
-      });
+      handleError(error);
     } finally {
       setIsLoading(false);
     }
@@ -99,6 +112,7 @@ function HomePageContent() {
   const handleSurpriseMe = async () => {
     setIsLoading(true);
     setLatestExcuse(null);
+    setApiError(null);
     try {
       const result = await generateSurpriseExcuse();
       const newExcuse: Excuse = {
@@ -113,12 +127,7 @@ function HomePageContent() {
       };
       addExcuseToHistory(newExcuse);
     } catch (error) {
-      console.error(error);
-      toast({
-        variant: 'destructive',
-        title: 'Oh no! Something went wrong.',
-        description: 'There was a problem with surprising you. Please try again.',
-      });
+      handleError(error);
     } finally {
       setIsLoading(false);
     }
@@ -142,6 +151,16 @@ function HomePageContent() {
           Your personal AI-powered excuse generator for any situation.
         </p>
       </header>
+      
+      {apiError && (
+        <Alert variant="destructive" className="mb-8">
+          <Terminal className="h-4 w-4" />
+          <AlertTitle>API Error</AlertTitle>
+          <AlertDescription>
+            {apiError}
+          </AlertDescription>
+        </Alert>
+      )}
 
       <div className="bg-card border border-border rounded-lg p-6 md:p-8 shadow-lg">
         <Form {...form}>
@@ -181,7 +200,7 @@ function HomePageContent() {
               <FormField control={form.control} name="category" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Category</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
+                    <Select onValuechange={field.onChange} defaultValue={field.value} disabled={isLoading}>
                       <FormControl>
                         <SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger>
                       </FormControl>
@@ -231,7 +250,7 @@ function HomePageContent() {
           </div>
         )}
         {latestExcuse && <ExcuseCard excuseData={latestExcuse} onToggleFavorite={handleToggleFavorite} />}
-        {!isLoading && !latestExcuse && (
+        {!isLoading && !latestExcuse && !apiError && (
           <div className="text-center py-16 border-2 border-dashed border-border/50 rounded-lg">
              <h2 className="text-xl font-semibold text-muted-foreground">Your masterpiece awaits</h2>
              <p className="text-muted-foreground mt-2">Fill out the form above or pick a template to start.</p>
