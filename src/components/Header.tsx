@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { MessageSquareQuote, Menu, Moon, Sun } from 'lucide-react';
+import { MessageSquareQuote, Menu, Moon, Sun, Bell } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTheme } from 'next-themes';
 
@@ -15,6 +15,7 @@ const Header = () => {
     { href: '/templates', label: 'Templates' },
     { href: '/history', label: 'History' },
     { href: '/favorites', label: 'Favorites' },
+    { href: '/notifications', label: 'Notifications', icon: Bell },
   ];
 
   return (
@@ -31,8 +32,9 @@ const Header = () => {
             <Link
               key={link.href}
               href={link.href}
-              className="transition-colors hover:text-primary text-foreground/80"
+              className="transition-colors hover:text-primary text-foreground/80 flex items-center gap-2"
             >
+              {link.icon && <link.icon className="h-4 w-4" />}
               {link.label}
             </Link>
           ))}
@@ -68,6 +70,7 @@ const Header = () => {
                     href={link.href}
                     className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
                   >
+                     {link.icon && <link.icon className="h-5 w-5" />}
                     {link.label}
                   </Link>
                 ))}
