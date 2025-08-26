@@ -2,10 +2,10 @@
 'use server';
 
 /**
- * @fileOverview A flow for generating video from text.
+ * @fileOverview A flow for generating video from an image and text.
  *
- * - generateVideo - A function that generates video for a given text.
- * - GenerateVideoInput - The input type for the generateVideo function (string).
+ * - generateVideo - A function that generates video for a given excuse and image.
+ * - GenerateVideoInput - The input type for the generateVideo function (excuseText and imageUrl).
  * - GenerateVideoOutput - The return type for the generateVideo function (videoUrl as string).
  */
 
@@ -13,7 +13,10 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { MediaPart } from 'genkit';
 
-const GenerateVideoInputSchema = z.string();
+const GenerateVideoInputSchema = z.object({
+  excuseText: z.string().describe('The text of the excuse to base the video on.'),
+  imageUrl: z.string().describe('The data URI of the image to animate.'),
+});
 export type GenerateVideoInput = z.infer<typeof GenerateVideoInputSchema>;
 
 const GenerateVideoOutputSchema = z.object({
@@ -43,6 +46,7 @@ async function downloadVideoAsBase64(video: MediaPart): Promise<string> {
 
   const buffer = await videoDownloadResponse.arrayBuffer();
   const base64 = Buffer.from(buffer).toString('base64');
+  // The video content type is video/mp4, but it might not be populated in the media part.
   return `data:video/mp4;base64,${base64}`;
 }
 
@@ -53,10 +57,13 @@ const generateVideoFlow = ai.defineFlow(
     inputSchema: GenerateVideoInputSchema,
     outputSchema: GenerateVideoOutputSchema,
   },
-  async (excuseText) => {
+  async ({excuseText, imageUrl}) => {
     let { operation } = await ai.generate({
         model: 'googleai/veo-2.0-generate-001',
-        prompt: `A cinematic, high-definition, 5-second video representing the following situation: ${excuseText}`,
+        prompt: [
+            { text: `Animate this image to create a cinematic, 5-second video representing the following situation: ${excuseText}` },
+            { media: { url: imageUrl } }
+        ],
         config: {
             durationSeconds: 5,
             aspectRatio: '16:9',

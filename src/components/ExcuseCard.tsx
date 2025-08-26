@@ -83,11 +83,22 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
   }
 
   const handleGenerateVideo = async () => {
-    if (videoUrl) return;
+    if (videoUrl || !imageUrl) {
+      toast({ variant: 'destructive', title: 'Please generate an image first.' });
+      return;
+    };
     setIsGeneratingVideo(true);
+    // Clear image while video is generating to show loader
+    const originalImageUrl = imageUrl;
+    setImageUrl(undefined);
     try {
-      const result = await generateVideo(excuseData.excuse);
+      const result = await generateVideo({
+          excuseText: excuseData.excuse,
+          imageUrl: imageUrl,
+      });
       setVideoUrl(result.videoUrl);
+      // Once video is ready, we can clear the image URL from state
+      // but we will keep it in the original data, so no need to restore it here.
     } catch(e) {
       console.error(e);
       toast({
@@ -95,6 +106,8 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
           title: 'Oh no! Something went wrong.',
           description: 'There was a problem with generating your video. Please try again.',
         });
+      // Restore image if video fails
+      setImageUrl(originalImageUrl);
     } finally {
       setIsGeneratingVideo(false);
     }
@@ -135,9 +148,13 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
     }
   }
 
+  const showMediaPlaceholder = isGeneratingImage || isGeneratingVideo;
+  const showVideo = !!videoUrl;
+  const showImage = !showMediaPlaceholder && !showVideo && !!imageUrl;
+
   return (
-    <Card className="w-full animate-fade-in-up bg-card border-border overflow-hidden flex flex-col">
-       {(isGeneratingImage || (!imageUrl && !videoUrl)) && (
+    <Card className="w-full animate-fade-in-up bg-card/50 border-border/50 overflow-hidden flex flex-col shadow-lg">
+       {(showMediaPlaceholder || (!showImage && !showVideo)) && (
          <div className="aspect-video relative bg-muted/30 flex items-center justify-center">
             {isGeneratingImage || isGeneratingVideo ? (
                 <div className="flex flex-col items-center gap-2 text-muted-foreground animate-pulse">
@@ -149,10 +166,10 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
             )}
          </div>
       )}
-      {!isGeneratingImage && imageUrl && !videoUrl && (
+      {showImage && (
         <div className="aspect-video relative">
             <Image 
-                src={imageUrl} 
+                src={imageUrl!} 
                 alt="Excuse illustration" 
                 fill
                 className="object-cover"
@@ -160,7 +177,7 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
             />
         </div>
       )}
-      {videoUrl && (
+      {showVideo && (
         <div className="aspect-video relative">
             <video 
                 src={videoUrl} 
@@ -186,7 +203,7 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
           </audio>
         )}
       </CardContent>
-      <CardFooter className="flex justify-end space-x-1 border-t p-2">
+      <CardFooter className="bg-background/30 flex justify-end space-x-1 p-2">
          <TooltipProvider delayDuration={200}>
           <Tooltip>
             <TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={handleCopy}><Copy className="h-4 w-4" /></Button></TooltipTrigger>
@@ -209,7 +226,7 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
             <TooltipContent><p>Generate Image</p></TooltipContent>
           </Tooltip>
            <Tooltip>
-            <TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={handleGenerateVideo} disabled={isGeneratingVideo || !!videoUrl}><Film className="h-4 w-4" /></Button></TooltipTrigger>
+            <TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={handleGenerateVideo} disabled={isGeneratingVideo || !!videoUrl || !imageUrl}><Film className="h-4 w-4" /></Button></TooltipTrigger>
             <TooltipContent><p>Generate Video</p></TooltipContent>
           </Tooltip>
         </TooltipProvider>
