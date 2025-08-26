@@ -58,15 +58,23 @@ const generateVideoFlow = ai.defineFlow(
     outputSchema: GenerateVideoOutputSchema,
   },
   async ({excuseText, imageUrl}) => {
+    // The model expects the image data to be separated from the mimeType.
+    const match = imageUrl.match(/^data:(image\/\w+);base64,(.+)$/);
+    if (!match) {
+        throw new Error('Invalid image data URI format.');
+    }
+    const [, mimeType, base64Data] = match;
+
     let { operation } = await ai.generate({
         model: 'googleai/veo-2.0-generate-001',
         prompt: [
             { text: `Animate this image to create a cinematic, 5-second video representing the following situation: ${excuseText}` },
-            { media: { url: imageUrl } }
+            { media: { url: imageUrl, contentType: mimeType } }
         ],
         config: {
             durationSeconds: 5,
             aspectRatio: '16:9',
+            personGeneration: 'allow_adult'
         },
     });
 
