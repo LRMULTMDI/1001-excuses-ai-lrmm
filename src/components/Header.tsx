@@ -30,24 +30,16 @@ const Header = () => {
     if (navigator.share) {
       try {
         await navigator.share(shareData);
-      } catch (error: any) {
-        // Check if the user cancelled the share operation.
-        if (error.name === 'AbortError') {
-           toast({
-            title: 'Sharing cancelled',
-            description: "You decided not to share the app.",
-          });
-        } else {
-            console.error('Error sharing:', error);
-            // Fallback to copy link for other errors
-            navigator.clipboard.writeText(shareData.url);
-            toast({
-              title: 'Link Copied',
-              description: "Sharing failed. The app's link has been copied to your clipboard.",
-            });
-        }
+      } catch (error) {
+        // If sharing fails for any reason, fall back to copying the link.
+        navigator.clipboard.writeText(shareData.url);
+        toast({
+          title: 'Link Copied',
+          description: "Sharing failed, so the app's link was copied to your clipboard.",
+        });
       }
     } else {
+      // Fallback for browsers that don't support the Web Share API.
       navigator.clipboard.writeText(shareData.url);
       toast({
         title: 'Link Copied',
