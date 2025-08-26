@@ -3,10 +3,11 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { MessageSquareQuote, Menu, Moon, Sun, Bell, Share2 } from 'lucide-react';
+import { Menu, Moon, Sun, Bell, Share2 } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTheme } from 'next-themes';
 import { useToast } from '@/hooks/use-toast';
+import { Logo } from '@/components/Logo';
 
 const Header = () => {
   const { theme, setTheme } = useTheme();
@@ -53,7 +54,7 @@ const Header = () => {
       <div className="container flex h-14 items-center">
         <div className="mr-auto flex items-center">
           <Link href="/" className="flex items-center space-x-2">
-            <MessageSquareQuote className="h-6 w-6 text-primary" />
+            <Logo className="h-6 w-6 text-primary" />
             <span className="font-bold sm:inline-block">One Thousand And One Excuses</span>
           </Link>
         </div>
@@ -99,7 +100,7 @@ const Header = () => {
             </SheetTrigger>
             <SheetContent side="right">
                 <Link href="/" className="flex items-center space-x-2 mb-8">
-                    <MessageSquareQuote className="h-6 w-6 text-primary" />
+                    <Logo className="h-6 w-6 text-primary" />
                     <span className="font-bold">One Thousand And One Excuses</span>
                 </Link>
               <nav className="grid gap-6 text-lg font-medium">
