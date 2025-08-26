@@ -3,12 +3,14 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { MessageSquareQuote, Menu, Moon, Sun, Bell } from 'lucide-react';
+import { MessageSquareQuote, Menu, Moon, Sun, Bell, Share2 } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTheme } from 'next-themes';
+import { useToast } from '@/hooks/use-toast';
 
 const Header = () => {
   const { theme, setTheme } = useTheme();
+  const { toast } = useToast();
 
   const navLinks = [
     { href: '/', label: 'Generator' },
@@ -17,6 +19,34 @@ const Header = () => {
     { href: '/favorites', label: 'Favorites' },
     { href: '/notifications', label: 'Notifications', icon: Bell },
   ];
+  
+  const handleShare = async () => {
+    const shareData = {
+      title: 'One Thousand And One Excuses',
+      text: 'Check out this AI-powered excuse generator for any situation!',
+      url: window.location.origin,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (error) {
+        console.error('Error sharing:', error);
+        // Fallback to copy link if sharing is cancelled or fails
+        navigator.clipboard.writeText(shareData.url);
+        toast({
+          title: 'Link Copied',
+          description: "Sharing was cancelled. The app's link has been copied to your clipboard.",
+        });
+      }
+    } else {
+      navigator.clipboard.writeText(shareData.url);
+      toast({
+        title: 'Link Copied',
+        description: "Your browser doesn't support native sharing. The link has been copied to your clipboard.",
+      });
+    }
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -40,6 +70,15 @@ const Header = () => {
           ))}
         </nav>
         <div className="flex items-center ml-auto">
+           <Button 
+            variant="ghost" 
+            size="icon" 
+            className='hidden md:flex'
+            onClick={handleShare}
+            aria-label="Share App"
+          >
+             <Share2 className="h-5 w-5" />
+          </Button>
           <Button 
             variant="ghost" 
             size="icon" 
@@ -74,6 +113,13 @@ const Header = () => {
                     {link.label}
                   </Link>
                 ))}
+                 <button
+                    onClick={handleShare}
+                    className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground text-lg font-medium"
+                  >
+                    <Share2 className="h-5 w-5" />
+                    Share App
+                 </button>
                  <div className="flex items-center gap-4 px-2.5 text-muted-foreground">
                     <span>Theme</span>
                     <div className="ml-auto">
