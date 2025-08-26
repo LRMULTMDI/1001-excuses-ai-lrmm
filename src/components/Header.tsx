@@ -3,14 +3,12 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { MessageSquareQuote, Menu, LogIn, Moon, Sun, User, LogOut, UserPlus } from 'lucide-react';
+import { MessageSquareQuote, Menu, Moon, Sun } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTheme } from 'next-themes';
-import { useAuth } from '@/hooks/useAuth';
 
 const Header = () => {
   const { theme, setTheme } = useTheme();
-  const { user, signOut } = useAuth();
 
   const navLinks = [
     { href: '/', label: 'Generator' },
@@ -40,36 +38,6 @@ const Header = () => {
           ))}
         </nav>
         <div className="flex items-center ml-auto">
-          {user ? (
-            <>
-              <Button variant="ghost" className='hidden md:flex' asChild>
-                <Link href="/settings">
-                  <User className="mr-2 h-4 w-4" />
-                  Profile
-                </Link>
-              </Button>
-               <Button variant="ghost" className='hidden md:flex' onClick={signOut}>
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Sign Out
-              </Button>
-            </>
-          ) : (
-            <div className='hidden md:flex items-center gap-2'>
-              <Button variant="ghost" asChild>
-                <Link href="/settings">
-                  <LogIn className="mr-2 h-4 w-4" />
-                  Sign In
-                </Link>
-              </Button>
-              <Button asChild>
-                <Link href="/signup">
-                  <UserPlus className="mr-2 h-4 w-4" />
-                  Sign Up
-                </Link>
-              </Button>
-            </div>
-          )}
-
           <Button 
             variant="ghost" 
             size="icon" 
@@ -103,33 +71,6 @@ const Header = () => {
                     {link.label}
                   </Link>
                 ))}
-                 {user ? (
-                   <>
-                    <Link href="/settings" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">
-                      <User className="h-5 w-5" />
-                      Profile
-                    </Link>
-                    <Button variant="outline" onClick={signOut}>
-                      <LogOut className="mr-2 h-4 w-4" />
-                      Sign Out
-                    </Button>
-                   </>
-                  ) : (
-                    <div className='grid gap-4'>
-                      <Button variant="outline" asChild>
-                        <Link href="/settings">
-                          <LogIn className="mr-2 h-4 w-4" />
-                          Sign In
-                        </Link>
-                      </Button>
-                      <Button asChild>
-                        <Link href="/signup">
-                          <UserPlus className="mr-2 h-4 w-4" />
-                          Sign Up
-                        </Link>
-                      </Button>
-                    </div>
-                  )}
                  <div className="flex items-center gap-4 px-2.5 text-muted-foreground">
                     <span>Theme</span>
                     <div className="ml-auto">

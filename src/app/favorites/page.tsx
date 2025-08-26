@@ -2,57 +2,23 @@
 'use client';
 
 import { useLocalStorage } from '@/hooks/useLocalStorage';
-import { useAuth } from '@/hooks/useAuth';
 import type { Excuse } from '@/lib/types';
 import { ExcuseCard } from '@/components/ExcuseCard';
-import { useToast } from '@/hooks/use-toast';
-import { db } from '@/lib/firebase';
-import { doc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
-import { Loader2 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
 export default function FavoritesPage() {
   const [localExcuses, setLocalExcuses] = useLocalStorage<Excuse[]>('excuses', []);
-  const { user, userHistory, loading, userFavorites, setUserFavorites } = useAuth();
-  const { toast } = useToast();
   const [favoriteExcuses, setFavoriteExcuses] = useState<Excuse[]>([]);
   
   useEffect(() => {
-    if (user) {
-        const favorited = userHistory.filter(excuse => userFavorites.includes(excuse.id));
-        setFavoriteExcuses(favorited);
-    } else {
-        const favorited = localExcuses.filter(e => e.isFavorite);
-        setFavoriteExcuses(favorited);
-    }
-  }, [user, userHistory, userFavorites, localExcuses]);
+    const favorited = localExcuses.filter(e => e.isFavorite);
+    setFavoriteExcuses(favorited);
+  }, [localExcuses]);
 
 
   const handleToggleFavorite = async (id: string) => {
-    if (user) {
-      const userRef = doc(db, 'users', user.uid);
-      const isFavorite = userFavorites.includes(id);
-      try {
-        await updateDoc(userRef, {
-          favorites: isFavorite ? arrayRemove(id) : arrayUnion(id)
-        });
-        setUserFavorites(prev => isFavorite ? prev.filter(favId => favId !== id) : [...prev, id]);
-      } catch (error) {
-         console.error("Error updating favorites: ", error);
-         toast({ variant: 'destructive', title: 'Could not update favorites.' });
-      }
-    } else {
-      setLocalExcuses(prev => prev.map(e => (e.id === id ? { ...e, isFavorite: !e.isFavorite } : e)));
-    }
+    setLocalExcuses(prev => prev.map(e => (e.id === id ? { ...e, isFavorite: !e.isFavorite } : e)));
   };
-
-  if (loading) {
-     return (
-       <div className="container mx-auto max-w-5xl py-8 md:py-12 flex justify-center">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
   
   const sortedFavorites = [...favoriteExcuses].sort((a, b) => {
     if (a.createdAt && b.createdAt) {

@@ -3,7 +3,6 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import Header from '@/components/Header';
 import { ThemeProvider } from '@/components/ThemeProvider';
-import { AuthProvider } from '@/hooks/useAuth';
 
 export const metadata: Metadata = {
   title: 'One Thousand And One Excuses',
@@ -31,13 +30,11 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <AuthProvider>
             <Header />
             <main className="flex-1">
               {children}
             </main>
             <Toaster />
-          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
