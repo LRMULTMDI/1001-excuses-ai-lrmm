@@ -154,9 +154,9 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
 
   return (
     <Card className="w-full animate-fade-in-up bg-card/50 border-border/50 overflow-hidden flex flex-col shadow-lg">
-       {(showMediaPlaceholder || (!showImage && !showVideo)) && (
+       {(showMediaPlaceholder || !showImage && !showVideo) && (
          <div className="aspect-video relative bg-muted/30 flex items-center justify-center">
-            {isGeneratingImage || isGeneratingVideo ? (
+            {(isGeneratingImage || isGeneratingVideo) && !videoUrl ? (
                 <div className="flex flex-col items-center gap-2 text-muted-foreground animate-pulse">
                     <Loader2 className="h-8 w-8 animate-spin" />
                     <p className="text-sm">{isGeneratingVideo ? 'Brewing video...' : 'Painting pixels...'}</p>
@@ -222,7 +222,7 @@ export function ExcuseCard({ excuseData, onToggleFavorite, isFavorite }: ExcuseC
             <TooltipContent><p>Generate Audio</p></TooltipContent>
           </Tooltip>
            <Tooltip>
-            <TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={handleGenerateImage} disabled={isGeneratingImage || !!videoUrl}><ImageIcon className="h-4 w-4" /></Button></TooltipTrigger>
+            <TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={handleGenerateImage} disabled={isGeneratingImage || !!videoUrl || !excuseData.imageUrl}><ImageIcon className="h-4 w-4" /></Button></TooltipTrigger>
             <TooltipContent><p>Generate Image</p></TooltipContent>
           </Tooltip>
            <Tooltip>

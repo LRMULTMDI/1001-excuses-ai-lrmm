@@ -63,7 +63,8 @@ function HomePageContent() {
       };
       setLatestExcuse(newExcuse);
       
-      const { ...localExcuseData } = newExcuse;
+      // Create a "light" version of the excuse for local storage, omitting large data URIs
+      const { imageUrl, audioUrl, videoUrl, ...localExcuseData } = newExcuse;
       setLocalExcuses(prev => [localExcuseData, ...prev.filter(e => e.id !== newExcuse.id)]);
   }
 
@@ -72,7 +73,14 @@ function HomePageContent() {
     const errorMessage = error.message || 'An unknown error occurred.';
     if (errorMessage.includes('API_KEY_SERVICE_BLOCKED') || errorMessage.includes('403 Forbidden')) {
       setApiError('The AI service is currently unavailable. To fix this, please go to your Google Cloud project and enable the "Generative Language API".');
-    } else {
+    } else if (errorMessage.includes('quota')) {
+       toast({
+        variant: 'destructive',
+        title: 'Storage Full!',
+        description: 'Your browser storage is full. Please clear some history to save new excuses.',
+      });
+    }
+    else {
       toast({
         variant: 'destructive',
         title: 'Oh no! Something went wrong.',
