@@ -68,8 +68,8 @@ const generateVideoFlow = ai.defineFlow(
     let { operation } = await ai.generate({
         model: 'googleai/veo-2.0-generate-001',
         prompt: [
-            { text: `Animate this image to create a cinematic, 5-second video representing the following situation: ${excuseText}` },
-            { media: { url: imageUrl, contentType: mimeType } }
+            { text: `Animate this image cinematically.` },
+            { media: { url: `data:${mimeType};base64,${base64Data}`, contentType: mimeType } }
         ],
         config: {
             durationSeconds: 5,
